@@ -1,0 +1,163 @@
+[
+    {
+        "claim_id": "C001",
+        "policy_id": "POL001",
+        "incident_date": "2026-11-20",
+        "incident_description": "The insured vehicle collided with another car at an intersection. The front bumper and left headlight were damaged.",
+        "repair_estimate_eur": 850,
+        "expected": {
+            "policy_active": true,
+            "covered": true,
+            "relevant_articles": [
+                3
+            ],
+            "risk_level": "LOW",
+            "decision": "AUTO_APPROVE"
+        }
+    },
+    {
+        "claim_id": "C002",
+        "policy_id": "POL002",
+        "incident_date": "2026-11-20",
+        "incident_description": "While reversing into a parking space, the driver accidentally hit a concrete pillar and damaged the rear bumper.",
+        "repair_estimate_eur": 450,
+        "expected": {
+            "policy_active": true,
+            "covered": true,
+            "relevant_articles": [
+                4
+            ],
+            "risk_level": "LOW",
+            "decision": "AUTO_APPROVE"
+        }
+    },
+    {
+        "claim_id": "C003",
+        "policy_id": "POL003",
+        "incident_date": "2026-11-20",
+        "incident_description": "During a hailstorm, the parked vehicle sustained dents on the roof and bonnet.",
+        "repair_estimate_eur": 1200,
+        "expected": {
+            "policy_active": true,
+            "covered": true,
+            "relevant_articles": [
+                5
+            ],
+            "risk_level": "LOW",
+            "decision": "AUTO_APPROVE"
+        }
+    },
+    {
+        "claim_id": "C004",
+        "policy_id": "POL004",
+        "incident_date": "2026-11-20",
+        "incident_description": "The driver accidentally collided with a roadside barrier. The front bumper and right front wing require replacement.",
+        "repair_estimate_eur": 2000,
+        "expected": {
+            "policy_active": true,
+            "covered": true,
+            "relevant_articles": [
+                3
+            ],
+            "risk_level": "LOW",
+            "decision": "AUTO_APPROVE"
+        }
+    },
+    {
+        "claim_id": "C005",
+        "policy_id": "POL005",
+        "incident_date": "2026-11-20",
+        "incident_description": "The insured vehicle was involved in a traffic collision causing extensive damage to the front of the vehicle.",
+        "repair_estimate_eur": 4500,
+        "expected": {
+            "policy_active": true,
+            "covered": true,
+            "relevant_articles": [
+                3
+            ],
+            "risk_level": "LOW",
+            "decision": "ESCALATE_ADJUSTER"
+        }
+    },
+    {
+        "claim_id": "C006",
+        "policy_id": "POL006",
+        "incident_date": "2026-11-20",
+        "incident_description": "The insured vehicle collided with another vehicle after the insurance policy had expired.",
+        "repair_estimate_eur": 900,
+        "expected": {
+            "policy_active": false,
+            "covered": null,
+            "relevant_articles": [
+                2
+            ],
+            "risk_level": "LOW",
+            "decision": "AUTO_REJECT"
+        }
+    },
+    {
+        "claim_id": "C007",
+        "policy_id": "POL001",
+        "incident_date": "2026-11-20",
+        "incident_description": "The driver collided with a roadside barrier while driving under the influence of alcohol, as confirmed by police.",
+        "repair_estimate_eur": 1500,
+        "expected": {
+            "policy_active": true,
+            "covered": false,
+            "relevant_articles": [
+                6
+            ],
+            "risk_level": "LOW",
+            "decision": "AUTO_REJECT"
+        }
+    },
+    {
+        "claim_id": "C008",
+        "policy_id": "POL002",
+        "incident_date": "2026-11-20",
+        "incident_description": "The vehicle sustained damage while participating in an informal street racing competition.",
+        "repair_estimate_eur": 1800,
+        "expected": {
+            "policy_active": true,
+            "covered": false,
+            "relevant_articles": [
+                7
+            ],
+            "risk_level": "LOW",
+            "decision": "AUTO_REJECT"
+        }
+    },
+    {
+        "claim_id": "C009",
+        "policy_id": "POL003",
+        "incident_date": "2026-11-20",
+        "incident_description": "The policyholder requests compensation for minor cosmetic scratches caused by normal wear over several years. No specific accident was reported.",
+        "repair_estimate_eur": 350,
+        "expected": {
+            "policy_active": true,
+            "covered": false,
+            "relevant_articles": [
+                9
+            ],
+            "risk_level": "LOW",
+            "decision": "AUTO_REJECT"
+        }
+    },
+    {
+        "claim_id": "C010",
+        "policy_id": "POL001",
+        "incident_date": "2026-11-20",
+        "incident_description": "The insured vehicle reportedly collided with another car. The submitted repair estimate is identical to one previously submitted for claim C001.",
+        "repair_estimate_eur": 850,
+        "expected": {
+            "policy_active": true,
+            "covered": true,
+            "relevant_articles": [
+                3,
+                12
+            ],
+            "risk_level": "HIGH",
+            "decision": "ESCALATE_ADJUSTER"
+        }
+    }
+]
