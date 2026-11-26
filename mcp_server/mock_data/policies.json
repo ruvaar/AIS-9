@@ -1,0 +1,34 @@
+[
+  {
+    "policy_id": "POL-CASCO-001",
+    "status": "active",
+    "coverage_type": "CASCO",
+    "valid_from": "2026-09-01",
+    "valid_to": "2027-08-31",
+    "deductible_eur": 250.0
+  },
+  {
+    "policy_id": "POL-CASCO-002",
+    "status": "active",
+    "coverage_type": "CASCO",
+    "valid_from": "2026-10-01",
+    "valid_to": "2027-09-30",
+    "deductible_eur": 500.0
+  },
+  {
+    "policy_id": "POL-LIABILITY-001",
+    "status": "active",
+    "coverage_type": "LIABILITY",
+    "valid_from": "2026-09-01",
+    "valid_to": "2027-08-31",
+    "deductible_eur": 0.0
+  },
+  {
+    "policy_id": "POL-EXPIRED-001",
+    "status": "expired",
+    "coverage_type": "CASCO",
+    "valid_from": "2025-09-01",
+    "valid_to": "2026-08-31",
+    "deductible_eur": 300.0
+  }
+]
