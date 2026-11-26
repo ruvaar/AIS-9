@@ -4,9 +4,10 @@ import os
 import re
 from pathlib import Path
 
+import httpx
 from langgraph.graph import END, START, StateGraph
 from mcp import ClientSession
-from mcp.client.streamable_http import streamablehttp_client
+from mcp.client.streamable_http import streamable_http_client
 
 from agents.config import get_llm
 from agents.intake_agent.schemas import IntakeDecision, IntakeResult, IntakeState
@@ -30,7 +31,10 @@ async def fetch_context(state: IntakeState) -> dict:
         return {"error": "invalid_policy_id"}
     try:
         url = os.getenv("MCP_SERVER_URL", "http://localhost:8000/mcp")
-        async with streamablehttp_client(url, timeout=30, sse_read_timeout=30) as (read, write, _):
+        async with (
+            httpx.AsyncClient(timeout=30, follow_redirects=True) as client,
+            streamable_http_client(url, http_client=client) as (read, write, _),
+        ):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 response = await session.call_tool("get_policy_details", {"policy_id": state["policy_id"]})
