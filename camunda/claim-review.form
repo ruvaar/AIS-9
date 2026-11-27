@@ -1,0 +1,24 @@
+{
+  "components": [
+    {
+      "label": "Approve claim",
+      "type": "checkbox",
+      "layout": {
+        "row": "Row_00xw345",
+        "columns": null
+      },
+      "id": "Field_0yxo4zy",
+      "key": "approved",
+      "description": "Check to approve the claim. Leave unchecked to reject."
+    }
+  ],
+  "type": "default",
+  "id": "claim-review",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.54.0"
+  },
+  "schemaVersion": 19
+}
