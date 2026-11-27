@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_12oqavt" name="DRD" namespace="http://camunda.org/schema/1.0/dmn" exporter="Camunda Modeler" exporterVersion="5.54.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <decision id="claim-decision" name="Evaluate Claim Decision">
+    <variable id="Variable_1" name="Evaluate Claim Decision" typeRef="Any" />
+    <decisionTable id="DecisionTable_1t0f884" hitPolicy="FIRST">
+      <input id="Input_1" label="Covered">
+        <inputExpression id="InputExpression_1" typeRef="boolean">
+          <text>covered</text>
+        </inputExpression>
+      </input>
+      <input id="InputClause_1nsvjgi" label="Amount(EUR)">
+        <inputExpression id="LiteralExpression_084oyv4" typeRef="number">
+          <text>total_eur</text>
+        </inputExpression>
+      </input>
+      <input id="InputClause_0khu9e0" label="Risk">
+        <inputExpression id="LiteralExpression_1duymvy" typeRef="string">
+          <text>risk_level</text>
+        </inputExpression>
+      </input>
+      <output id="Output_1" label="Confidence" name="confidence" typeRef="number" />
+      <output id="OutputClause_1jkde1i" label="Decision" name="decision" typeRef="string">
+        <outputValues id="UnaryTests_1q0ggd0">
+          <text>"AUTO_APPROVE","AUTO_REJECT","ESCALATE_ADJUSTER"</text>
+        </outputValues>
+      </output>
+      <rule id="DecisionRule_0sr9k9r">
+        <inputEntry id="UnaryTests_0gawzgd">
+          <text>false</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_1k71frk">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0yux06w">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_1xhwgsd">
+          <text>&gt;= 0.85</text>
+        </outputEntry>
+        <outputEntry id="LiteralExpression_1netkjv">
+          <text>"AUTO_REJECT"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_0e6bze4">
+        <inputEntry id="UnaryTests_1hwzs2j">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0rxdep8">
+          <text>&lt;= 2000</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_1g86x77">
+          <text>"LOW"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_00sv2jr">
+          <text>&gt;= 0.85</text>
+        </outputEntry>
+        <outputEntry id="LiteralExpression_0yrvimu">
+          <text>"AUTO_APPROVE"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_048fhgs">
+        <inputEntry id="UnaryTests_057xqot">
+          <text>true</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_1g09snm">
+          <text>&gt; 2000</text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_1g56m85">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_109tkrc">
+          <text></text>
+        </outputEntry>
+        <outputEntry id="LiteralExpression_1gfpoy4">
+          <text>"ESCALATE_ADJUSTER"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_0mxakk9">
+        <inputEntry id="UnaryTests_16scubt">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_1c1xfxs">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_1kufocu">
+          <text>"MED","HIGH"</text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_02v93oe">
+          <text></text>
+        </outputEntry>
+        <outputEntry id="LiteralExpression_0y27hzb">
+          <text>"ESCALATE_ADJUSTER"</text>
+        </outputEntry>
+      </rule>
+      <rule id="DecisionRule_1aydw6o">
+        <inputEntry id="UnaryTests_0ftzd7r">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0e7xlcd">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="UnaryTests_0c3xyvn">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="LiteralExpression_0gkkkny">
+          <text>&lt; 0.85</text>
+        </outputEntry>
+        <outputEntry id="LiteralExpression_166w1hj">
+          <text>"ESCALATE_ADJUSTER"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram>
+      <dmndi:DMNShape id="Decision_08q06cj_di" dmnElementRef="claim-decision">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>
