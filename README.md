@@ -11,6 +11,12 @@ All policies and claims are synthetic; payments and notifications will be simula
 
 ## Scope and architecture
 
+![Planned system architecture; highlighted boxes identify the milestone scope](docs/architecture.svg)
+
+[Editable draw.io source](docs/architecture.drawio) · [PNG for reports](docs/architecture.png).
+The diagram shows the complete target; highlighted components identify this
+milestone's implementation scope, not an end-to-end running system.
+
 The target covers CASCO/liability car damage with a workshop repair-estimate PDF.
 It excludes bodily injury, legal disputes, photo-based damage estimation and real
 bank/email integrations.
