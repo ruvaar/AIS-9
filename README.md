@@ -205,3 +205,6 @@ placeholders still skip, including three policy cases superseded by the new
 executable tests. See [verification.md](docs/verification.md) for exact test names,
 database queries, observed results and report-ready evidence. Optional diagram
 regeneration: `python docs/render_architecture.py` with Pillow installed.
+
+The [Member 2 handoff](docs/member2-handoff.md) lists files, commits, Word-document
+preservation results and responsibilities for the next integration step.
