@@ -18,7 +18,11 @@
           <text>risk_level</text>
         </inputExpression>
       </input>
-      <output id="Output_1" label="Confidence" name="confidence" typeRef="number" />
+      <input id="InputClause_1mpy36n" label="Confidence">
+        <inputExpression id="LiteralExpression_1ptogjf" typeRef="number">
+          <text>confidence</text>
+        </inputExpression>
+      </input>
       <output id="OutputClause_1jkde1i" label="Decision" name="decision" typeRef="string">
         <outputValues id="UnaryTests_1q0ggd0">
           <text>"AUTO_APPROVE","AUTO_REJECT","ESCALATE_ADJUSTER"</text>
@@ -34,9 +38,9 @@
         <inputEntry id="UnaryTests_0yux06w">
           <text></text>
         </inputEntry>
-        <outputEntry id="LiteralExpression_1xhwgsd">
+        <inputEntry id="UnaryTests_1h493y2">
           <text>&gt;= 0.85</text>
-        </outputEntry>
+        </inputEntry>
         <outputEntry id="LiteralExpression_1netkjv">
           <text>"AUTO_REJECT"</text>
         </outputEntry>
@@ -51,9 +55,9 @@
         <inputEntry id="UnaryTests_1g86x77">
           <text>"LOW"</text>
         </inputEntry>
-        <outputEntry id="LiteralExpression_00sv2jr">
+        <inputEntry id="UnaryTests_14tyau7">
           <text>&gt;= 0.85</text>
-        </outputEntry>
+        </inputEntry>
         <outputEntry id="LiteralExpression_0yrvimu">
           <text>"AUTO_APPROVE"</text>
         </outputEntry>
@@ -68,9 +72,9 @@
         <inputEntry id="UnaryTests_1g56m85">
           <text></text>
         </inputEntry>
-        <outputEntry id="LiteralExpression_109tkrc">
+        <inputEntry id="UnaryTests_0h77zuq">
           <text></text>
-        </outputEntry>
+        </inputEntry>
         <outputEntry id="LiteralExpression_1gfpoy4">
           <text>"ESCALATE_ADJUSTER"</text>
         </outputEntry>
@@ -85,9 +89,9 @@
         <inputEntry id="UnaryTests_1kufocu">
           <text>"MED","HIGH"</text>
         </inputEntry>
-        <outputEntry id="LiteralExpression_02v93oe">
+        <inputEntry id="UnaryTests_0wbu4s5">
           <text></text>
-        </outputEntry>
+        </inputEntry>
         <outputEntry id="LiteralExpression_0y27hzb">
           <text>"ESCALATE_ADJUSTER"</text>
         </outputEntry>
@@ -102,9 +106,9 @@
         <inputEntry id="UnaryTests_0c3xyvn">
           <text></text>
         </inputEntry>
-        <outputEntry id="LiteralExpression_0gkkkny">
+        <inputEntry id="UnaryTests_1og4eu9">
           <text>&lt; 0.85</text>
-        </outputEntry>
+        </inputEntry>
         <outputEntry id="LiteralExpression_166w1hj">
           <text>"ESCALATE_ADJUSTER"</text>
         </outputEntry>

@@ -141,10 +141,10 @@
     <bpmn:sequenceFlow id="Flow_16b44ww" sourceRef="Activity_1aiq9ma" targetRef="Activity_0cd2c9h" />
     <bpmn:sequenceFlow id="Flow_14w8j9p" sourceRef="Activity_0cd2c9h" targetRef="Gateway_0crfz0h" />
     <bpmn:sequenceFlow id="Flow_106gjfw" name="Yes" sourceRef="Gateway_0crfz0h" targetRef="Gateway_01wv0sh">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">== policy_active = true</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=policy_active = true</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0g0xhdj" name="No - Reject" sourceRef="Gateway_0crfz0h" targetRef="Activity_0noaw84">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">== policy_active = false</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=policy_active = false</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_1se58rk" sourceRef="Gateway_01wv0sh" targetRef="Activity_1wtuvmg" />
     <bpmn:sequenceFlow id="Flow_1a0a4df" sourceRef="Gateway_01wv0sh" targetRef="Activity_0mq26q1" />
@@ -165,12 +165,12 @@
       <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=decision = "ESCALATE_ADJUSTER"</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0wvpsvb" name="Yes" sourceRef="Gateway_0ajrvxb" targetRef="Activity_0nxo3x4">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">== approved = true</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=approved = true</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0x20e76" sourceRef="Activity_0nxo3x4" targetRef="Activity_0noaw84" />
     <bpmn:sequenceFlow id="Flow_0fump1g" sourceRef="Activity_16h305e" targetRef="Gateway_0ajrvxb" />
     <bpmn:sequenceFlow id="Flow_1gfmsg8" name="No" sourceRef="Gateway_0ajrvxb" targetRef="Activity_0noaw84">
-      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">== approved = false</bpmn:conditionExpression>
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=approved = false</bpmn:conditionExpression>
     </bpmn:sequenceFlow>
     <bpmn:sequenceFlow id="Flow_0ricvrv" sourceRef="Activity_0noaw84" targetRef="Activity_0j8nouy" />
     <bpmn:sequenceFlow id="Flow_1g6bogv" sourceRef="Activity_0j8nouy" targetRef="Event_06mlz8t" />
