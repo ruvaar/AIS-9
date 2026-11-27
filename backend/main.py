@@ -1,7 +1,27 @@
-from fastapi import FastAPI
+import psycopg
+from fastapi import Depends, FastAPI
+from fastapi.responses import JSONResponse
+
+from backend.db import get_connection
+from backend.policy.router import router as policy_router
 
 app = FastAPI(
     title="AIS Group 9 Claims Backend",
     version="0.1.0",
     description="Initial policy slice of the car insurance claims modular monolith.",
 )
+
+app.include_router(policy_router)
+
+
+@app.exception_handler(psycopg.Error)
+async def database_unavailable(_request, _exception):
+    # Do not expose connection strings or return fabricated policy data.
+    return JSONResponse(status_code=503, content={"detail": "Database unavailable"})
+
+
+@app.get("/health", tags=["health"], responses={503: {}})
+def health(connection: psycopg.Connection = Depends(get_connection)):
+    """Readiness check that makes a real database round trip."""
+    connection.execute("SELECT 1").fetchone()
+    return {"status": "ok", "database": "connected"}

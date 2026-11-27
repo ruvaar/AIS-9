@@ -49,11 +49,13 @@ boundary. Production authentication and authorization are outside this milestone
 
 ## Technology and current status
 
-This branch now includes a minimal FastAPI application and Docker Compose
-foundation with five PostgreSQL schemas and pgvector initialization. Policy
-endpoints and seed data follow in the next milestone commit. The original
+This branch implements FastAPI policy retrieval, deterministic incident-date
+validation and a database-backed health check. Docker Compose initializes five
+PostgreSQL schemas, pgvector and six synthetic policies. Claims, documents,
+payment and notification are package/schema placeholders. The original
 12-article PDF, ten claims and four test files are preserved; fifteen integration
-cases remain explicitly skipped placeholders.
+cases remain explicitly skipped placeholders. Focused API tests pass; live
+database and container verification follows in the next milestone phase.
 
 Backend dependencies are pinned in [requirements.txt](requirements.txt) and
 [requirements-dev.txt](requirements-dev.txt): Python 3.12, FastAPI, Pydantic,
@@ -109,11 +111,19 @@ delete one to apply additive SQL. Reapply scripts explicitly when needed.
 
 ## Initial backend contracts
 
-| Route | Contract planned for this milestone |
+| Route | Implemented contract |
 | --- | --- |
 | `GET /health` | Database readiness; 200 ready, 503 unavailable |
 | `GET /policies/{policy_id}` | Policy metadata; 404 if absent |
 | `POST /policies/{policy_id}/validate` | JSON `incident_date` (ISO date); deterministic existence and inclusive validity-period check |
+
+Validation returns `policy_id`, `incident_date`, `exists`, `policy_active` and
+`reason` (`valid`, `not_yet_valid`, `expired`, `policy_not_found`). A missing policy
+is a completed negative check (200), while a missing metadata lookup is 404.
+Malformed dates return 422; database failures return 503. Metadata status is
+computed for the server's current date (`active`, `expired`, `not_yet_active`).
+Validation instead uses the incident date, including both validity boundaries;
+it can accept historical incidents for policies that have expired today.
 
 Seed identifiers must match the current dataset: `POL001`–`POL005` active on
 `2026-11-20`; `POL006` expired before that date. Date validation does not determine
@@ -131,7 +141,7 @@ their modules will remain placeholders rather than fabricated CRUD endpoints.
 ## Next steps
 
 1. Add the complete planned architecture diagram and minimal backend environment.
-2. Implement and verify policy reads and deterministic date checks with seeded data.
+2. Verify the completed policy slice and local database with seeded data.
 3. Member 1: deploy BPMN/DMN and wire worker calls to backend port 8001.
 4. Member 3: reconcile fixtures, connect MCP reads, and implement terms ingestion/search.
 5. Member 4: replace skipped integration scaffolds, collect evidence, extend to 30
