@@ -1,0 +1,29 @@
+name: ais9
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ais}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ais_local_only}
+      POSTGRES_DB: ${POSTGRES_DB:-ais}
+    ports:
+      - "127.0.0.1:${DATABASE_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  backend:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ais}:${POSTGRES_PASSWORD:-ais_local_only}@db:5432/${POSTGRES_DB:-ais}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8001}:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  postgres_data:

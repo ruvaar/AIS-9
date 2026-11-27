@@ -49,13 +49,16 @@ boundary. Production authentication and authorization are outside this milestone
 
 ## Technology and current status
 
-This checkout initially contains the 12-article insurance PDF, ten sample claims
-and four pytest files. Ten tests check data; fifteen integration cases are explicitly
-skipped placeholders. No backend or running orchestration is present yet.
+This branch now includes a minimal FastAPI application and Docker Compose
+foundation with five PostgreSQL schemas and pgvector initialization. Policy
+endpoints and seed data follow in the next milestone commit. The original
+12-article PDF, ten claims and four test files are preserved; fifteen integration
+cases remain explicitly skipped placeholders.
 
-Planned backend: Python 3.12, FastAPI, Pydantic, Psycopg, Uvicorn, Docker Compose
-and PostgreSQL 16 with pgvector. Exact backend versions will be recorded after
-installation and verification.
+Backend dependencies are pinned in [requirements.txt](requirements.txt) and
+[requirements-dev.txt](requirements-dev.txt): Python 3.12, FastAPI, Pydantic,
+Psycopg, Uvicorn and pytest. PostgreSQL 16 with pgvector is configured through
+Docker Compose. Runtime verification follows after the policy slice.
 
 Member 3's locally cached `origin/feat/mcp-intake` branch contains FastMCP from the
 Python MCP SDK, Streamable HTTP on port 8000, LangGraph and Pydantic code. It is
@@ -71,13 +74,38 @@ availability and end-to-end integration still need Member 3's verification.
 data/insurance_terms.pdf      Synthetic terms; Member 4
 data/sample_claims.json       Ground truth for ten claims; Member 4
 tests/                       Existing data checks and skipped integration scaffolds
+backend/                     One FastAPI app with five module packages
+db/init/                     New-volume SQL initialization
+docs/                        Editable architecture and exports
+compose.yaml                 PostgreSQL + backend, persistent database volume
 README.md                    Team architecture, setup and contracts
 ```
 
-Inspect this branch independently of other team branches. Backend/Compose setup,
-seed commands and runnable API examples will be added in subsequent milestone
-commits. Planned host ports are backend **8001**, MCP **8000**, database **5433**
-(container PostgreSQL 5432), avoiding the existing local PostgreSQL listener.
+Use Docker Desktop with Linux containers and Docker Compose v2. From this
+repository, copy `.env.example` to `.env` if changing the local defaults, then:
+
+```powershell
+docker compose config --quiet
+docker compose up -d --build
+```
+
+Host ports are backend **8001**, MCP **8000**, database **5433** (container
+PostgreSQL 5432). Only loopback ports are published. Defaults are synthetic local
+credentials, not production secrets. Do not commit `.env`.
+
+For host development with Python 3.12:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+docker compose up -d db
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --port 8001 --reload
+```
+
+Run either the host backend or Compose backend on port 8001, not both. Linux/macOS
+can use `python3.12` and `.venv/bin/python`. SQL in `db/init` runs automatically
+only for a new database volume. Preserve existing volumes; there is no need to
+delete one to apply additive SQL. Reapply scripts explicitly when needed.
 
 ## Initial backend contracts
 
