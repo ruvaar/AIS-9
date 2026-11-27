@@ -54,13 +54,17 @@ validation and a database-backed health check. Docker Compose initializes five
 PostgreSQL schemas, pgvector and six synthetic policies. Claims, documents,
 payment and notification are package/schema placeholders. The original
 12-article PDF, ten claims and four test files are preserved; fifteen integration
-cases remain explicitly skipped placeholders. Focused API tests pass; live
-database and container verification follows in the next milestone phase.
+cases remain explicitly skipped placeholders. Verification on 27 November 2026:
+**26 pytest passes, 15 skips; 26 live HTTP checks pass**, including all ten sample
+claims. [Verification evidence and limitations](docs/verification.md).
 
 Backend dependencies are pinned in [requirements.txt](requirements.txt) and
-[requirements-dev.txt](requirements-dev.txt): Python 3.12, FastAPI, Pydantic,
-Psycopg, Uvicorn and pytest. PostgreSQL 16 with pgvector is configured through
-Docker Compose. Runtime verification follows after the policy slice.
+[requirements-dev.txt](requirements-dev.txt). Verified versions: Python 3.12.0
+(host), 3.12.16 (container), FastAPI 0.115.12, Pydantic 2.11.4, Psycopg 3.2.9,
+Uvicorn 0.34.2, python-dotenv 1.1.0, pytest 8.3.5 and HTTPX 0.28.1.
+The running database is PostgreSQL **16.16**, pgvector **0.8.7**; Docker Engine
+27.5.1 and Compose 2.32.4. Image tags `python:3.12-slim` and
+`pgvector/pgvector:pg16` follow patch releases; these are observed versions.
 
 Member 3's locally cached `origin/feat/mcp-intake` branch contains FastMCP from the
 Python MCP SDK, Streamable HTTP on port 8000, LangGraph and Pydantic code. It is
@@ -76,9 +80,11 @@ availability and end-to-end integration still need Member 3's verification.
 data/insurance_terms.pdf      Synthetic terms; Member 4
 data/sample_claims.json       Ground truth for ten claims; Member 4
 tests/                       Existing data checks and skipped integration scaffolds
+tests/test_policy_api.py     Executable policy API contract tests
 backend/                     One FastAPI app with five module packages
 db/init/                     New-volume SQL initialization
 docs/                        Editable architecture and exports
+scripts/verify_api.py        Repeatable live checks against the seeded stack
 compose.yaml                 PostgreSQL + backend, persistent database volume
 README.md                    Team architecture, setup and contracts
 ```
@@ -101,13 +107,24 @@ For host development with Python 3.12:
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 docker compose up -d db
+docker compose stop backend
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --port 8001 --reload
 ```
 
 Run either the host backend or Compose backend on port 8001, not both. Linux/macOS
 can use `python3.12` and `.venv/bin/python`. SQL in `db/init` runs automatically
 only for a new database volume. Preserve existing volumes; there is no need to
-delete one to apply additive SQL. Reapply scripts explicitly when needed.
+delete one to apply additive SQL. Reapply schema/seed scripts without deleting data:
+
+```powershell
+Get-Content db/init/01_schema.sql -Raw | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U ais -d ais
+Get-Content db/init/02_seed_policies.sql -Raw | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U ais -d ais
+```
+
+Seed insertion preserves existing policy IDs. Substitute your configured user
+and database if overriding defaults. A host backend's `DATABASE_URL` must match
+any credential/port changes. `docker compose down` stops the stack and preserves
+its volume. No LLM key is required for this backend.
 
 ## Initial backend contracts
 
@@ -116,6 +133,30 @@ delete one to apply additive SQL. Reapply scripts explicitly when needed.
 | `GET /health` | Database readiness; 200 ready, 503 unavailable |
 | `GET /policies/{policy_id}` | Policy metadata; 404 if absent |
 | `POST /policies/{policy_id}/validate` | JSON `incident_date` (ISO date); deterministic existence and inclusive validity-period check |
+
+Swagger: <http://localhost:8001/docs>; schema: <http://localhost:8001/openapi.json>.
+
+```powershell
+Invoke-RestMethod http://localhost:8001/health
+Invoke-RestMethod http://localhost:8001/policies/POL001
+Invoke-RestMethod -Method Post http://localhost:8001/policies/POL001/validate -ContentType application/json -Body '{"incident_date":"2026-11-20"}'
+```
+
+Policy read (status is current-date dependent):
+
+```json
+{"policy_id":"POL001","status":"active","coverage_type":"CASCO","valid_from":"2026-01-01","valid_to":"2026-12-31","deductible_eur":250.0}
+```
+
+Validation:
+
+```json
+{"policy_id":"POL001","incident_date":"2026-11-20","exists":true,"policy_active":true,"reason":"valid"}
+```
+
+Using `POL006` instead returns `exists:true`, `policy_active:false`, `reason:"expired"`;
+using `UNKNOWN` returns `exists:false`, `policy_active:false`, `reason:"policy_not_found"`.
+Health returns `{"status":"ok","database":"connected"}` only after a DB round trip.
 
 Validation returns `policy_id`, `incident_date`, `exists`, `policy_active` and
 `reason` (`valid`, `not_yet_valid`, `expired`, `policy_not_found`). A missing policy
@@ -135,15 +176,32 @@ the cached MCP adapter adds `found` itself. Its proposed
 `POST /policies/terms/search` contract is reserved for Member 3's RAG integration
 and is not part of the policy slice. That branch's `POL-CASCO-*` fixtures and
 six-article mock terms differ from this checkout's data and need reconciliation.
+Its agent also rejects present-day expired policies before RAG; Member 3 must
+adjust that for historical claims and respect the backend's incident-date result.
 There is no agreed executable claims/documents API in the existing tests, so
 their modules will remain placeholders rather than fabricated CRUD endpoints.
 
 ## Next steps
 
-1. Add the complete planned architecture diagram and minimal backend environment.
-2. Verify the completed policy slice and local database with seeded data.
-3. Member 1: deploy BPMN/DMN and wire worker calls to backend port 8001.
-4. Member 3: reconcile fixtures, connect MCP reads, and implement terms ingestion/search.
-5. Member 4: replace skipped integration scaffolds, collect evidence, extend to 30
+1. Member 1: deploy BPMN/DMN and wire workers to `POST /policies/{policy_id}/validate`
+   on port 8001 before starting agents. Payments/notifications remain planned.
+2. Member 3: use `BACKEND_BASE_URL=http://localhost:8001` for a host MCP process;
+   policy reads work, but `DATA_MODE=live` is not end-to-end ready until terms
+   ingestion/search and fixture reconciliation are complete.
+3. Member 4: replace skipped integration scaffolds, collect evidence, extend to 30
    cases and assemble the final report. Report claims of completed agent/workflow
    functionality must be checked against the integrated implementation.
+
+## Verification
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q -ra
+.\.venv\Scripts\python.exe scripts/verify_api.py
+```
+
+The first uses dependency overrides and needs no DB or API key. The second checks
+the running Compose stack and original seed data. Fifteen unchanged team
+placeholders still skip, including three policy cases superseded by the new
+executable tests. See [verification.md](docs/verification.md) for exact test names,
+database queries, observed results and report-ready evidence. Optional diagram
+regeneration: `python docs/render_architecture.py` with Pillow installed.
