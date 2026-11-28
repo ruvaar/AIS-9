@@ -23,11 +23,24 @@
           <text>confidence</text>
         </inputExpression>
       </input>
+      <input id="InputClause_human_review" label="Needs human review">
+        <inputExpression id="InputExpression_human_review" typeRef="boolean">
+          <text>needs_human_review</text>
+        </inputExpression>
+      </input>
       <output id="OutputClause_1jkde1i" label="Decision" name="decision" typeRef="string">
         <outputValues id="UnaryTests_1q0ggd0">
           <text>"AUTO_APPROVE","AUTO_REJECT","ESCALATE_ADJUSTER"</text>
         </outputValues>
       </output>
+      <rule id="DecisionRule_human_review">
+        <inputEntry id="Review_covered"><text>-</text></inputEntry>
+        <inputEntry id="Review_amount"><text>-</text></inputEntry>
+        <inputEntry id="Review_risk"><text>-</text></inputEntry>
+        <inputEntry id="Review_confidence"><text>-</text></inputEntry>
+        <inputEntry id="Review_required"><text>true</text></inputEntry>
+        <outputEntry id="Review_decision"><text>"ESCALATE_ADJUSTER"</text></outputEntry>
+      </rule>
       <rule id="DecisionRule_0sr9k9r">
         <inputEntry id="UnaryTests_0gawzgd">
           <text>false</text>
@@ -41,6 +54,7 @@
         <inputEntry id="UnaryTests_1h493y2">
           <text>&gt;= 0.85</text>
         </inputEntry>
+        <inputEntry id="Reject_review_not_required"><text>false</text></inputEntry>
         <outputEntry id="LiteralExpression_1netkjv">
           <text>"AUTO_REJECT"</text>
         </outputEntry>
@@ -58,6 +72,7 @@
         <inputEntry id="UnaryTests_14tyau7">
           <text>&gt;= 0.85</text>
         </inputEntry>
+        <inputEntry id="Approve_review_not_required"><text>false</text></inputEntry>
         <outputEntry id="LiteralExpression_0yrvimu">
           <text>"AUTO_APPROVE"</text>
         </outputEntry>
@@ -75,6 +90,7 @@
         <inputEntry id="UnaryTests_0h77zuq">
           <text></text>
         </inputEntry>
+        <inputEntry id="Amount_review"><text>-</text></inputEntry>
         <outputEntry id="LiteralExpression_1gfpoy4">
           <text>"ESCALATE_ADJUSTER"</text>
         </outputEntry>
@@ -92,6 +108,7 @@
         <inputEntry id="UnaryTests_0wbu4s5">
           <text></text>
         </inputEntry>
+        <inputEntry id="Risk_review"><text>-</text></inputEntry>
         <outputEntry id="LiteralExpression_0y27hzb">
           <text>"ESCALATE_ADJUSTER"</text>
         </outputEntry>
@@ -109,9 +126,18 @@
         <inputEntry id="UnaryTests_1og4eu9">
           <text>&lt; 0.85</text>
         </inputEntry>
+        <inputEntry id="Confidence_review"><text>-</text></inputEntry>
         <outputEntry id="LiteralExpression_166w1hj">
           <text>"ESCALATE_ADJUSTER"</text>
         </outputEntry>
+      </rule>
+      <rule id="DecisionRule_default_review">
+        <inputEntry id="Default_covered"><text>-</text></inputEntry>
+        <inputEntry id="Default_amount"><text>-</text></inputEntry>
+        <inputEntry id="Default_risk"><text>-</text></inputEntry>
+        <inputEntry id="Default_confidence"><text>-</text></inputEntry>
+        <inputEntry id="Default_review"><text>-</text></inputEntry>
+        <outputEntry id="Default_decision"><text>"ESCALATE_ADJUSTER"</text></outputEntry>
       </rule>
     </decisionTable>
   </decision>

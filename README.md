@@ -45,6 +45,8 @@ call the configured model provider.
 .\.venv\Scripts\python.exe scripts/verify_api.py
 # Live policy + PDF + agent checks: requires backend, MCP and model access
 .\.venv\Scripts\python.exe scripts/verify_intake.py
+# DMN checks: requires Camunda and the updated claim-decision.dmn deployed
+.\.venv\Scripts\python.exe scripts/verify_decision.py
 ```
 
 ## Status
@@ -52,5 +54,6 @@ call the configured model provider.
 Policy lookup, incident-date validation and MCP retrieval over the terms PDF are
 implemented. Claims/document APIs and the remaining workflow stages are unfinished.
 Intake's current-status check still needs handling for historical claims.
-DMN routing still needs to honor the agent's `needs_human_review` flag.
+DMN sends review-required or missing review flags to the adjuster. Automatic
+decisions require an explicit `false`; redeploy the DMN after updating it.
 The full workflow has not been verified.
