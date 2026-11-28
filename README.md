@@ -72,10 +72,9 @@ cases remain explicitly skipped placeholders. Backend-only verification on 27 No
 **26 pytest passes, 15 skips; 26 live HTTP checks pass**, including all ten sample
 claims. [Verification evidence and limitations](docs/verification.md).
 
-The Docker backend retains its pins in
-[requirements-backend.txt](requirements-backend.txt). The combined host environment
-uses [requirements.txt](requirements.txt), including the worker requirements;
-[requirements-dev.txt](requirements-dev.txt) installs the same compatible set.
+The backend Docker image and local development environment both install
+[requirements.txt](requirements.txt), which contains the backend, MCP/intake,
+worker and test dependencies.
 The original backend-only verified versions were Python 3.12.0
 (host), 3.12.16 (container), FastAPI 0.115.12, Pydantic 2.11.4, Psycopg 3.2.9,
 Uvicorn 0.34.2, python-dotenv 1.1.0, pytest 8.3.5 and HTTPX 0.28.1.
@@ -127,7 +126,7 @@ For host development with Python 3.12:
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 docker compose up -d db
 docker compose stop backend
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --port 8001 --reload

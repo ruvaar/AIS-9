@@ -1,4 +1,4 @@
-# Combined host environment for backend, MCP/intake, workers and tests.
+# Shared dependencies for the backend, MCP/intake, workers and tests.
 fastapi==0.115.12
 psycopg[binary]==3.2.9
 uvicorn==0.34.2
@@ -8,4 +8,5 @@ langchain-openai==1.8.5
 pydantic==2.14.4
 python-dotenv==1.2.4
 pytest==9.2.0
--r requirements-workers.txt
+pyzeebe==4.7.0
+httpx==0.29.0

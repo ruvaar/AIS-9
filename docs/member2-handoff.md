@@ -29,7 +29,7 @@ The original six tracked data/test files are unchanged.
 | [render_architecture.py](render_architecture.py) | Shared diagram layout regeneration; optional Pillow dependency |
 | [compose.yaml](../compose.yaml), [Dockerfile](../Dockerfile), [.dockerignore](../.dockerignore) | Local PostgreSQL/backend containers and build context |
 | [.env.example](../.env.example), [.gitignore](../.gitignore) | Synthetic local defaults; exclude secrets, environments and caches |
-| [requirements.txt](../requirements.txt), [requirements-dev.txt](../requirements-dev.txt), [pytest.ini](../pytest.ini) | Pinned runtime/test dependencies and pytest discovery |
+| [requirements.txt](../requirements.txt), [pytest.ini](../pytest.ini) | Pinned dependencies and pytest discovery; runtime, worker and test requirements were consolidated during integration |
 | [backend/__init__.py](../backend/__init__.py), [main.py](../backend/main.py), [db.py](../backend/db.py) | One FastAPI app, health/readiness, DB error handling and Psycopg dependency |
 | [policy/__init__.py](../backend/policy/__init__.py), [models.py](../backend/policy/models.py), [router.py](../backend/policy/router.py) | Policy metadata and deterministic validation |
 | [claims/__init__.py](../backend/claims/__init__.py), [documents/__init__.py](../backend/documents/__init__.py), [payment/__init__.py](../backend/payment/__init__.py), [notification/__init__.py](../backend/notification/__init__.py) | Explicit future module placeholders |

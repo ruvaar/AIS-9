@@ -1,6 +1,0 @@
-# Preserve the backend branch's tested environment for its Docker image.
-fastapi==0.115.12
-pydantic==2.11.4
-psycopg[binary]==3.2.9
-uvicorn==0.34.2
-python-dotenv==1.1.0
