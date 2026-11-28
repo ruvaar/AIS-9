@@ -25,13 +25,10 @@ class Embeddings:
 @pytest.fixture
 def embeddings(monkeypatch):
     model = Embeddings()
-    monkeypatch.setenv("DATA_MODE", "live")
     monkeypatch.setattr(data_source, "get_embeddings", lambda: model)
     data_source._pdf_index.cache_clear()
-    data_source._mock_index.cache_clear()
     yield model
     data_source._pdf_index.cache_clear()
-    data_source._mock_index.cache_clear()
 
 
 def test_pdf_preserves_all_article_references_and_exclusions():
@@ -86,10 +83,10 @@ def test_live_policy_lookup_still_calls_backend(embeddings, monkeypatch):
     assert not embeddings.documents
 
 
-def test_live_missing_policy_does_not_fall_back_to_mock(embeddings, monkeypatch):
+def test_missing_backend_policy_returns_none(embeddings, monkeypatch):
     with httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(404))) as client:
         monkeypatch.setattr(httpx, "get", client.get)
-        assert data_source.fetch_policy("POL-CASCO-001") is None
+        assert data_source.fetch_policy("UNKNOWN") is None
 
 
 def test_live_pdf_is_not_used_for_liability_cover(embeddings):
@@ -98,7 +95,7 @@ def test_live_pdf_is_not_used_for_liability_cover(embeddings):
     assert not embeddings.queries
 
 
-def test_missing_pdf_fails_without_using_mock_terms(embeddings, monkeypatch, tmp_path):
+def test_missing_pdf_fails_before_embeddings(embeddings, monkeypatch, tmp_path):
     monkeypatch.setattr(data_source, "POLICY_TERMS_PDF", tmp_path / "missing.pdf")
     with pytest.raises(FileNotFoundError):
         data_source.search_terms("Parking accident", "CASCO")
@@ -120,14 +117,6 @@ def test_bad_embedding_count_is_rejected(embeddings, monkeypatch):
     monkeypatch.setattr(embeddings, "embed_documents", lambda texts: [[1.0, 0.0]])
     with pytest.raises(ValueError, match="Embedding count"):
         data_source.search_terms("Parking accident", "CASCO")
-
-
-def test_mock_mode_keeps_original_text_fixtures(embeddings, monkeypatch):
-    monkeypatch.setenv("DATA_MODE", "mock")
-    matches = data_source.search_terms("Parking accident", "CASCO", top_k=20)
-    assert any(match["clause_id"] == "2.1" for match in matches)
-    assert not any("Parking Accidents" in match["text"] for match in matches)
-    assert data_source._pdf_index.cache_info().misses == 0
 
 
 @pytest.mark.parametrize("query,top_k", [("", 4), ("   ", 4), ("Parking", 0)])

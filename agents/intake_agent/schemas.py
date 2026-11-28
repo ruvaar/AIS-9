@@ -6,7 +6,11 @@ from pydantic import BaseModel, Field
 class IntakeDecision(BaseModel):
     covered: bool
     cited_articles: list[str]
-    confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
+    confidence: float = Field(
+        ge=0, le=1, allow_inf_nan=False,
+        description="Confidence in a final coverage decision based on sufficient incident evidence. "
+                    "Must be below 0.85 when the incident date or cause is missing or unclear.",
+    )
     summary: str = Field(min_length=1)
 
 
