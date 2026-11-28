@@ -7,28 +7,33 @@ and a LangGraph Intake Agent using read-only MCP tools. All data is synthetic.
 ## Setup
 
 Requires Python 3.12, Docker Desktop with Linux containers, and Camunda 8 Run.
-Run from the repository root in PowerShell:
+Run from the repository root in PowerShell with your Conda or venv environment
+activated in each terminal. For a new venv, run `py -3.12 -m venv .venv`, then
+`.\.venv\Scripts\Activate.ps1`. 
 
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+python -s -m pip install -r requirements.txt
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up -d --build
 ```
 
-Set `LLM_API_KEY` and model settings in `.env` for intake. Backend docs:
+Set `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` and `EMBEDDING_MODEL` in `.env`
+for your provider. Backend docs:
 <http://localhost:8001/docs>. PostgreSQL: `localhost:5433`, database/user `ais`,
 default password `ais_local_only`. SQL seeds run when the database volume is first created.
 
-Start Camunda separately with Zeebe on `localhost:26500`. Deploy `camunda/to-be.bpmn`,
-`camunda/claim-decision.dmn` and `camunda/claim-review.form`. Then run each command
+Start Camunda separately with Zeebe on `localhost:26500`. Run each command
 in a separate terminal:
 
 ```powershell
-.\.venv\Scripts\python.exe -m mcp_server.server
-.\.venv\Scripts\python.exe -m workers.policy_worker
-.\.venv\Scripts\python.exe -m workers.intake_worker
+python -s -m mcp_server.server
+python -s -m workers.policy_worker
+python -s -m workers.intake_worker
 ```
+
+To deploy the full process, use Camunda Modeler with endpoint
+`http://localhost:8080/v2/` and authentication `None`. Deploy `camunda/to-be.bpmn`,
+`camunda/claim-decision.dmn` and `camunda/claim-review.form`.
 
 MCP listens at <http://localhost:8000/mcp>. Policies come from the backend
 (`POL001`–`POL006`); terms come from `data/insurance_terms.pdf`.
@@ -40,20 +45,24 @@ call the configured model provider.
 
 ```powershell
 # Offline tests
-.\.venv\Scripts\python.exe -m pytest -q -ra
+python -s -m pytest -q -ra
 # Live backend checks: requires the running Compose stack
-.\.venv\Scripts\python.exe scripts/verify_api.py
+python -s scripts/verify_api.py
 # Live policy + PDF + agent checks: requires backend, MCP and model access
-.\.venv\Scripts\python.exe scripts/verify_intake.py
-# DMN checks: requires Camunda and the updated claim-decision.dmn deployed
-.\.venv\Scripts\python.exe scripts/verify_decision.py
+python -s scripts/verify_intake.py
+# Live worker checks: requires Camunda, backend, MCP, both workers and model access
+# Deploys the current DMN and two test processes automatically
+python -s scripts/verify_workers.py
+# DMN checks: run after verify_workers.py or deploy the DMN in Modeler
+python -s scripts/verify_decision.py
 ```
 
 ## Status
 
 Policy lookup, incident-date validation and MCP retrieval over the terms PDF are
-implemented. Claims/document APIs and the remaining workflow stages are unfinished.
+implemented. Policy/intake workers and the DMN have passed live Camunda checks.
+Claims/document APIs and assessment, risk, payout and notification workers are unfinished.
 Intake's current-status check still needs handling for historical claims.
-DMN sends review-required or missing review flags to the adjuster. Automatic
-decisions require an explicit `false`; redeploy the DMN after updating it.
+DMN escalates decisions when `needs_human_review` is true, missing or invalid.
+Automatic decisions require `needs_human_review=false` and the other rule conditions.
 The full workflow has not been verified.
