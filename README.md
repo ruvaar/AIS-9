@@ -30,7 +30,11 @@ in a separate terminal:
 .\.venv\Scripts\python.exe -m workers.intake_worker
 ```
 
-MCP listens at <http://localhost:8000/mcp>. Mock mode still calls the model provider.
+MCP listens at <http://localhost:8000/mcp>. Set `DATA_MODE=live` in `.env` to use
+backend policies (`POL001`–`POL006`) and `data/insurance_terms.pdf` for retrieval.
+PDF article embeddings are cached in memory; restart MCP after changing the PDF
+or embedding settings. The PDF is used for CASCO policies. `DATA_MODE=mock` keeps
+the legacy JSON/text fixtures. Both modes call the model provider.
 
 ## Tests
 
@@ -41,13 +45,13 @@ MCP listens at <http://localhost:8000/mcp>. Mock mode still calls the model prov
 .\.venv\Scripts\python.exe -m pytest tests/test_smoke.py -q -ra
 # Live backend checks: requires the running Compose stack
 .\.venv\Scripts\python.exe scripts/verify_api.py
+# Live policy + PDF + agent checks: requires backend, MCP in live mode and model access
+.\.venv\Scripts\python.exe scripts/verify_intake.py
 ```
-
-Last offline run: **26 passed, 15 skipped**. The skipped cases are placeholders.
 
 ## Status
 
-Policy lookup and incident-date validation are implemented. Claims/document APIs,
-PDF-based RAG, live terms search and the remaining workflow stages are unfinished.
-Mock policy IDs differ from the database seeds. Intake's current-status check also
-needs handling for historical claims. The full workflow has not been verified.
+Policy lookup, incident-date validation and MCP retrieval over the terms PDF are
+implemented. Claims/document APIs and the remaining workflow stages are unfinished.
+Intake's current-status check still needs handling for historical claims.
+The full workflow has not been verified.
