@@ -2,7 +2,6 @@ import asyncio
 import json
 import os
 import re
-from pathlib import Path
 
 import httpx
 from langgraph.graph import END, START, StateGraph
@@ -108,19 +107,6 @@ builder.add_edge("fetch_context", "evaluate_coverage")
 builder.add_edge("evaluate_coverage", "finalize_result")
 builder.add_edge("finalize_result", END)
 intake_graph = builder.compile()
-
-
-def export_graph_diagram(mmd_path="docs/intake_agent_graph.mmd", png_path="docs/intake_agent_graph.png"):
-    graph = intake_graph.get_graph()
-    mermaid = graph.draw_mermaid()
-    Path(mmd_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(mmd_path).write_text(mermaid, encoding="utf-8")
-    try:
-        Path(png_path).parent.mkdir(parents=True, exist_ok=True)
-        graph.draw_mermaid_png(output_file_path=png_path)
-    except Exception:
-        pass
-    return mermaid
 
 
 def run_intake_agent(claim_id: str, policy_id: str, incident_text: str) -> dict:

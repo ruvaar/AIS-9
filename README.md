@@ -52,4 +52,5 @@ call the configured model provider.
 Policy lookup, incident-date validation and MCP retrieval over the terms PDF are
 implemented. Claims/document APIs and the remaining workflow stages are unfinished.
 Intake's current-status check still needs handling for historical claims.
+DMN routing still needs to honor the agent's `needs_human_review` flag.
 The full workflow has not been verified.
