@@ -1,9 +1,8 @@
-# Member 2 milestone verification — 27 November 2026
+# Backend verification — 27 November 2026
 
-Implementation baseline: commit `2186684`; dedicated branch
-`feat/member2-backend-milestone`, based on Member 4's `f2f95d4`.
-No shared branch merge, rebase or push was performed. Existing data/tests were
-preserved. See [README](../README.md) for setup and API examples.
+These checks cover the backend policy API and database at commit `2186684`.
+They predate the combined application and dependency updates. See
+[README](../README.md) for current setup instructions and verification status.
 
 ## Executed checks
 
@@ -26,8 +25,6 @@ preserved. See [README](../README.md) for setup and API examples.
 | Diagram validation | draw.io/SVG XML parsed; PNG and Edge-rendered SVG visually checked |
 
 The venv command prefix on Windows is `.\.venv\Scripts\python.exe`.
-Docker Desktop was initially stopped; starting it succeeded. The stack remains
-running for demonstration. No unrelated local PostgreSQL instance was modified.
 
 Database checks can be repeated with:
 
@@ -45,7 +42,7 @@ checks the same HTTP surface against real PostgreSQL persistence.
 
 | Requirement | Evidence |
 | --- | --- |
-| Metadata fits Member 3 adapter, without a duplicate `found` key | `test_get_policy_matches_mcp_contract`; live POL001 exact response |
+| Metadata fits the MCP adapter, without a duplicate `found` key | `test_get_policy_matches_mcp_contract`; live POL001 exact response |
 | Active incident / inclusive start and end / outside period | `test_validation_uses_inclusive_incident_dates` (5 named cases); live boundary checks |
 | Expired policy and valid historical incident | `test_expired_policy_is_checked_at_incident_date` (2 cases); live POL006 checks |
 | Missing policy is GET 404 and validation 200 negative | `test_nonexistent_policy_returns_lookup_404_and_negative_validation`; live UNKNOWN checks |
@@ -57,8 +54,8 @@ checks the same HTTP surface against real PostgreSQL persistence.
 
 All ten original data consistency tests pass. Fifteen unchanged placeholders skip:
 9 Intake/RAG, 3 MCP boundary cases, and 3 original policy cases with empty bodies.
-The new policy test file supplies working coverage without rewriting Member 4's
-scaffolding. The sole warning is an upstream Starlette TestClient reference to
+The policy API tests provide executable coverage for the policy scenarios.
+The sole warning is an upstream Starlette TestClient reference to
 AnyIO's deprecated `BlockingPortal` alias; no application failure occurred.
 
 ## Versions actually observed
@@ -69,23 +66,16 @@ pytest 8.3.5; HTTPX 0.28.1. The backend container independently reported the sam
 runtime package pins. Docker Engine 27.5.1; PostgreSQL 16.16; pgvector 0.8.7.
 Base image tags track patch releases; these versions describe this execution.
 
-## Integration handoff and limits
+## Scope and limitations
 
-- **Member 1:** Camunda owns routing and job execution. Call validation with trusted
-  `policy_id` and structured `incident_date` before agent work. HTTP 200 with
-  `policy_active=false` is a business result; 503 is a retryable infrastructure
-  error. Payment and notification routes are not implemented. No workflow/DMN
-  execution or process timing/STP result was measured here.
-- **Member 3:** host backend URL is `http://localhost:8001`. GET returns raw policy
-  metadata and 404 for absence; MCP adds `found`. The cached adapter at
-  `origin/feat/mcp-intake` (`136a51b`) was inspected, not merged or executed. Its
-  policy IDs and six-article mock terms differ from `POL001`–`POL006` and our
-  twelve-article PDF. Its current-status gate also needs historical-claim handling.
-  `POST /policies/terms/search` remains unimplemented (normal 404); its proposed
-  body is `{query, coverage_type, top_k}` and response is
-  `{matches:[{article, clause_id, text, score}]}`. No RAG pipeline, embedding table
-  or 768-dimension runtime check is claimed. Reported Gemini model names and
-  cached branch package declarations are unverified as running dependencies.
+- Validation checks policy existence and inclusive incident dates. HTTP 200 with
+  `policy_active=false` is a business result; HTTP 503 indicates a database error.
+- The API returns raw policy metadata and 404 for absence; MCP adds `found`.
+  `POST /policies/terms/search` is not implemented. Its proposed body is
+  `{query, coverage_type, top_k}` and response is
+  `{matches:[{article, clause_id, text, score}]}`.
+- These backend checks do not verify Camunda/DMN execution, RAG, embedding
+  dimensions, model availability, process timing or straight-through processing.
 - **Security:** schemas are logical organization, not enforced isolation.
   Read-only MCP annotations are metadata. Service authorization, credentials for
   separate roles and network enforcement remain outside this local milestone.
@@ -93,14 +83,3 @@ Base image tags track patch releases; these versions describe this execution.
   fraud decisions, cost extraction, claims/document CRUD and real transactions
   remain future work. GET status uses today's server date; validation uses the
   incident date and makes no coverage/exclusion or payment decision.
-
-## Suggested Section 6 text for Member 4
-
-Member 2 implemented a FastAPI policy slice backed by PostgreSQL 16 with pgvector
-enabled and five logical schemas. Six synthetic policies support all ten sample
-claims. Docker Compose build/start, database connectivity and Swagger were
-verified locally. The full pytest run produced 26 passes and 15 unchanged skipped
-scaffolds; 26 live HTTP checks passed, including active, expired, nonexistent and
-boundary-date policy scenarios. Database connection failures returned HTTP 503.
-This evidence verifies the backend policy slice, not an integrated Camunda,
-agent/RAG workflow or end-to-end claim-processing performance.

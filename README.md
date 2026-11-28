@@ -4,24 +4,19 @@ MSc project for Architecture of Information Systems for Digital Transformation,
 University of Ljubljana. Type A: agent-assisted business process transformation.
 Initial milestone: **29 November 2026**.
 
-## Integrated milestone
-
-This checkout combines `feat/member2-backend-milestone`, `member4-testing`,
-`feat/member1-camunda` and `feat/mcp-intake`, preserving their Git histories.
-Generated virtual environments and Python caches are excluded from the combined
-tree. Component implementation gaps remain with their respective owners.
-
-Local merge verification on 28 November 2026: **26 tests passed, 15 skipped**
-with the provider-dependent `tests/test_smoke.py` excluded. `pip check`, Compose
-configuration validation, both worker imports and the two-tool MCP schema check
-passed. Docker was stopped, so the live database/API, Camunda execution and model
-calls were not verified during this merge. Earlier backend-only evidence below
-is historical and does not establish end-to-end integration.
-
 Manual claims handling repeats policy checks, policy-term searches and repair
 estimate transcription. Our target is a locally runnable demonstration that
 automates simple car damage claims and sends uncertain cases to an adjuster.
 All policies and claims are synthetic; payments and notifications will be simulated.
+
+## Current status
+
+Latest offline verification, 28 November 2026: **26 tests passed, 15 skipped**,
+excluding the provider-dependent `tests/test_smoke.py`. Dependency checks,
+Compose configuration validation, worker imports and MCP tool schema checks
+passed. Live database/API, Camunda execution and model calls have not been
+verified together. Earlier backend results are recorded in
+[verification.md](docs/verification.md).
 
 ## Scope and architecture
 
@@ -35,15 +30,15 @@ The target covers CASCO/liability car damage with a workshop repair-estimate PDF
 It excludes bodily injury, legal disputes, photo-based damage estimation and real
 bank/email integrations.
 
-| Component | Responsibility and owner |
+| Component | Responsibility |
 | --- | --- |
 | Customer form / Camunda Tasklist | Claim submission / human adjuster review; planned |
-| Camunda 8, BPMN and DMN | Process state, execution order, job retries, decisions and human tasks; Member 1 |
-| Intake / Assessment / Risk agents | Bounded coverage analysis / PDF-OCR extraction / history and fraud indicators; Member 3 |
-| Read-only MCP server | Explicit tool allowlist adapting backend reads for agents; Member 3 |
-| One FastAPI backend | Five logical modules: policy, claims, documents, payment, notification; Member 2 |
-| One PostgreSQL 16 database + pgvector | Five matching logical schemas; persistent business records and planned policy embeddings; Member 2 / Member 3 for RAG |
-| Synthetic data and evaluation | Fixtures, integration tests, measured results and final report assembly; Member 4 |
+| Camunda 8, BPMN and DMN | Process state, execution order, job retries, decisions and human tasks |
+| Intake / Assessment / Risk agents | Bounded coverage analysis / planned PDF-OCR extraction and fraud indicators |
+| Read-only MCP server | Explicit tool allowlist adapting backend reads for agents |
+| One FastAPI backend | Five logical modules: policy, claims, documents, payment, notification |
+| One PostgreSQL 16 database + pgvector | Five matching logical schemas; persistent business records and planned policy embeddings |
+| Synthetic data and evaluation | Fixtures, integration tests and measured results |
 
 Camunda workers call deterministic backend REST operations directly, including
 policy validation and future simulated payments/notifications. Agents return
@@ -66,34 +61,31 @@ boundary. Production authentication and authorization are outside this milestone
 The backend implements FastAPI policy retrieval, deterministic incident-date
 validation and a database-backed health check. Docker Compose initializes five
 PostgreSQL schemas, pgvector and six synthetic policies. Claims, documents,
-payment and notification are package/schema placeholders. The original
-12-article PDF, ten claims and four test files are preserved; fifteen integration
-cases remain explicitly skipped placeholders. Backend-only verification on 27 November 2026:
+payment and notification are package/schema placeholders. The dataset contains a
+12-article PDF and ten claims; fifteen integration cases are skipped placeholders.
+Backend-only verification on 27 November 2026:
 **26 pytest passes, 15 skips; 26 live HTTP checks pass**, including all ten sample
 claims. [Verification evidence and limitations](docs/verification.md).
 
 The backend Docker image and local development environment both install
 [requirements.txt](requirements.txt), which contains the backend, MCP/intake,
-worker and test dependencies.
-The original backend-only verified versions were Python 3.12.0
-(host), 3.12.16 (container), FastAPI 0.115.12, Pydantic 2.11.4, Psycopg 3.2.9,
-Uvicorn 0.34.2, python-dotenv 1.1.0, pytest 8.3.5 and HTTPX 0.28.1.
-The backend handoff observed PostgreSQL **16.16**, pgvector **0.8.7**, Docker Engine
-27.5.1 and Compose 2.32.4. Image tags `python:3.12-slim` and
-`pgvector/pgvector:pg16` follow patch releases; these are observed versions.
+worker and test dependencies. Use Python 3.12. Earlier backend runtime versions
+are listed in [verification.md](docs/verification.md). Image tags
+`python:3.12-slim` and `pgvector/pgvector:pg16` follow patch releases.
 
-The merged MCP/intake code uses FastMCP from the Python MCP SDK, Streamable HTTP
+The MCP/intake code uses FastMCP from the Python MCP SDK, Streamable HTTP
 on port 8000, LangGraph and Pydantic. Its configuration defaults to Gemini through
 an OpenAI-compatible API, `gemini-embedding-001` with 768 dimensions and Intake tools
 `get_policy_details(policy_id)` and
-`search_policy_terms(query, coverage_type, top_k=4)`. RAG ingestion, provider/model
-availability and end-to-end integration still need Member 3's verification.
+`search_policy_terms(query, coverage_type, top_k=4)`. PDF ingestion and live terms
+search remain unfinished. Provider/model access and end-to-end execution still
+require verification.
 
 ## Repository and local setup
 
 ```text
-data/insurance_terms.pdf      Synthetic terms; Member 4
-data/sample_claims.json       Ground truth for ten claims; Member 4
+data/insurance_terms.pdf      Synthetic policy terms
+data/sample_claims.json       Ground truth for ten claims
 tests/                       Existing data checks and skipped integration scaffolds
 tests/test_policy_api.py     Executable policy API contract tests
 backend/                     One FastAPI app with five module packages
@@ -159,16 +151,16 @@ Start these commands in separate terminals from the repository root:
 ```
 
 The workers connect to a locally running Zeebe gateway at `localhost:26500`;
-the policy worker calls the backend on port 8001. Member 1 must supply the
-matching Camunda 8 Run setup/deployment instructions. Deploy the BPMN/DMN/form
+the policy worker calls the backend on port 8001. Start Camunda 8 Run separately
+before starting the workers. Deploy the BPMN/DMN/form
 files from `camunda/`; `camunda/tests/intake-test.bpmn` isolates the intake task.
 Policy jobs need `policy_id` and `incident_date`; intake jobs need `claim_id`,
 `policy_id` and `incident_text`.
 
-`DATA_MODE=mock` uses the intake branch's own policy JSON and text clauses;
+`DATA_MODE=mock` uses policy JSON and text clauses from `mcp_server/mock_data`;
 embeddings and coverage evaluation still call the configured model provider.
-Use its `POL-CASCO-*` policies for that demo. These fixtures differ from Member
-4's PDF/claims and the backend's `POL001`-`POL006`. `DATA_MODE=live` cannot complete
+Use its `POL-CASCO-*` policies for that demo. These fixtures differ from the
+PDF/claims dataset and the backend's `POL001`-`POL006`. `DATA_MODE=live` cannot complete
 terms retrieval until the missing terms-search integration is implemented.
 
 ## Initial backend contracts
@@ -215,31 +207,23 @@ Seed identifiers must match the current dataset: `POL001`–`POL005` active on
 `2026-11-20`; `POL006` expired before that date. Date validation does not determine
 coverage/exclusions or authorize payment.
 
-For Member 3, policy reads return `policy_id`, lowercase `status`, uppercase
+Policy reads return `policy_id`, lowercase `status`, uppercase
 `coverage_type`, `valid_from`, `valid_to`, and `deductible_eur`, without `found`:
-the MCP adapter adds `found` itself. Its proposed
-`POST /policies/terms/search` contract is reserved for Member 3's RAG integration
-and is not part of the policy slice. That branch's `POL-CASCO-*` fixtures and
-six-article mock terms differ from this checkout's data and need reconciliation.
-Its agent also rejects present-day expired policies before RAG; Member 3 must
-adjust that for historical claims and respect the backend's incident-date result.
-The assigned working claims/documents endpoints are still missing; Member 2
-must implement them and agree their request/response contracts with the team.
+the MCP adapter adds `found` itself.
 
-## Next steps
+## Known limitations
 
-1. Member 1: provide Camunda setup/deployment instructions and verify the merged
-   policy/intake worker flow. The additional assessment, risk, payout and
-   notification tasks in the full TO-BE model remain future work.
-2. Member 2: implement the assigned claims and documents endpoints; current
-   packages/schemas are placeholders.
-3. Member 3: use `BACKEND_BASE_URL=http://localhost:8001` for a host MCP process;
-   policy reads work, but `DATA_MODE=live` is not end-to-end ready until terms
-   ingestion/search over Member 4's PDF and fixture reconciliation are complete.
-   Confirm the required Course LLM Gateway configuration.
-4. Member 4: replace skipped integration scaffolds, run the smoke tests, collect
-   evidence and assemble the final report. Report claims of completed agent/workflow
-   functionality must be checked against the integrated implementation.
+- Claims and documents endpoints are not implemented.
+- Live terms retrieval expects `POST /policies/terms/search`, which is not
+  implemented. PDF ingestion and alignment of mock/backend policy fixtures are
+  also pending.
+- The Intake Agent checks a policy's current status before RAG, so historical
+  claims for currently expired policies need additional handling.
+- Camunda setup/deployment instructions and the policy/intake flow still need
+  verification. Assessment, risk, payout and notification tasks in the full
+  TO-BE model remain future work.
+- Course LLM Gateway configuration and provider-dependent smoke tests need
+  verification. Fifteen integration test cases remain empty placeholders.
 
 ## Verification
 
@@ -249,7 +233,7 @@ must implement them and agree their request/response contracts with the team.
 ```
 
 The offline suite uses dependency overrides and needs no DB or API key. Fifteen
-team placeholder cases remain skipped. For the separate intake smoke suite, set
+placeholder cases remain skipped. For the separate intake smoke suite, set
 `LLM_API_KEY` and working model/embedding settings in `.env`, free port 8000,
 then run:
 
@@ -266,8 +250,5 @@ To check the running Compose stack and its original seeds separately:
 
 The offline skips include three policy cases superseded by the executable API
 tests. See [verification.md](docs/verification.md) for the earlier backend test names,
-database queries, observed results and report-ready evidence. Optional diagram
+database queries and observed results. Optional diagram
 regeneration: `python docs/render_architecture.py` with Pillow installed.
-
-The [Member 2 handoff](docs/member2-handoff.md) lists files, commits, Word-document
-preservation results and responsibilities for the next integration step.
