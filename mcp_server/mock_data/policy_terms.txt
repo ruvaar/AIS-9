@@ -1,0 +1,25 @@
+Article 1 - Policy Validity
+1.1 Cover applies only when the policy status is active and the incident date falls within valid_from and valid_to, including both dates.
+1.2 An expired, inactive, or not-yet-valid policy provides no cover for an incident outside its active insurance period.
+
+Article 2 - Collision Cover (CASCO)
+2.1 CASCO covers sudden accidental collision damage to the insured vehicle, including impact with another vehicle or a fixed object, subject to the exclusions.
+2.2 Accidental parking collisions causing dents, a broken bumper, or other physical damage to the insured vehicle are covered under CASCO, subject to the exclusions.
+
+Article 3 - Third-Party Cover (LIABILITY)
+3.1 Liability cover applies to damage caused by the insured driver to another person's vehicle or property, subject to the exclusions.
+3.2 A liability-only policy does not cover collision repairs to the policyholder's own insured vehicle.
+
+Article 4 - Deductibles (CASCO)
+4.1 The deductible_eur listed in the policy applies to each covered CASCO collision claim and is deducted from the eligible repair amount.
+4.2 A deductible affects the amount payable, not whether the collision is a covered event. It cannot override an exclusion.
+
+Article 5 - Exclusions
+5.1 Damage occurring after a policy has expired is excluded, even if the policy previously included collision cover.
+5.2 Damage from an incident while the insured driver was driving under the influence of alcohol or drugs (DUI) is excluded.
+5.3 Damage arising during illegal racing or an unauthorised speed contest is excluded.
+5.4 Cosmetic-only scratches, superficial paint marks, and ordinary wear without other collision damage are excluded. A dent or broken bumper is not a cosmetic-only scratch.
+
+Article 6 - Incident Evidence
+6.1 The incident description should identify when and how the damage occurred and whether it affects the insured vehicle or third-party property.
+6.2 An unclear cause, missing incident date, or conflicting incident details requires human review before a final coverage decision.

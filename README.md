@@ -4,6 +4,20 @@ MSc project for Architecture of Information Systems for Digital Transformation,
 University of Ljubljana. Type A: agent-assisted business process transformation.
 Initial milestone: **29 November 2026**.
 
+## Integrated milestone
+
+This checkout combines `feat/member2-backend-milestone`, `member4-testing`,
+`feat/member1-camunda` and `feat/mcp-intake`, preserving their Git histories.
+Generated virtual environments and Python caches are excluded from the combined
+tree. Component implementation gaps remain with their respective owners.
+
+Local merge verification on 28 November 2026: **26 tests passed, 15 skipped**
+with the provider-dependent `tests/test_smoke.py` excluded. `pip check`, Compose
+configuration validation, both worker imports and the two-tool MCP schema check
+passed. Docker was stopped, so the live database/API, Camunda execution and model
+calls were not verified during this merge. Earlier backend-only evidence below
+is historical and does not establish end-to-end integration.
+
 Manual claims handling repeats policy checks, policy-term searches and repair
 estimate transcription. Our target is a locally runnable demonstration that
 automates simple car damage claims and sends uncertain cases to an adjuster.
@@ -49,26 +63,28 @@ boundary. Production authentication and authorization are outside this milestone
 
 ## Technology and current status
 
-This branch implements FastAPI policy retrieval, deterministic incident-date
+The backend implements FastAPI policy retrieval, deterministic incident-date
 validation and a database-backed health check. Docker Compose initializes five
 PostgreSQL schemas, pgvector and six synthetic policies. Claims, documents,
 payment and notification are package/schema placeholders. The original
 12-article PDF, ten claims and four test files are preserved; fifteen integration
-cases remain explicitly skipped placeholders. Verification on 27 November 2026:
+cases remain explicitly skipped placeholders. Backend-only verification on 27 November 2026:
 **26 pytest passes, 15 skips; 26 live HTTP checks pass**, including all ten sample
 claims. [Verification evidence and limitations](docs/verification.md).
 
-Backend dependencies are pinned in [requirements.txt](requirements.txt) and
-[requirements-dev.txt](requirements-dev.txt). Verified versions: Python 3.12.0
+The Docker backend retains its pins in
+[requirements-backend.txt](requirements-backend.txt). The combined host environment
+uses [requirements.txt](requirements.txt), including the worker requirements;
+[requirements-dev.txt](requirements-dev.txt) installs the same compatible set.
+The original backend-only verified versions were Python 3.12.0
 (host), 3.12.16 (container), FastAPI 0.115.12, Pydantic 2.11.4, Psycopg 3.2.9,
 Uvicorn 0.34.2, python-dotenv 1.1.0, pytest 8.3.5 and HTTPX 0.28.1.
-The running database is PostgreSQL **16.16**, pgvector **0.8.7**; Docker Engine
+The backend handoff observed PostgreSQL **16.16**, pgvector **0.8.7**, Docker Engine
 27.5.1 and Compose 2.32.4. Image tags `python:3.12-slim` and
 `pgvector/pgvector:pg16` follow patch releases; these are observed versions.
 
-Member 3's locally cached `origin/feat/mcp-intake` branch contains FastMCP from the
-Python MCP SDK, Streamable HTTP on port 8000, LangGraph and Pydantic code. It is
-**not merged or verified in this checkout**. The report describes Gemini through
+The merged MCP/intake code uses FastMCP from the Python MCP SDK, Streamable HTTP
+on port 8000, LangGraph and Pydantic. Its configuration defaults to Gemini through
 an OpenAI-compatible API, `gemini-embedding-001` with 768 dimensions and Intake tools
 `get_policy_details(policy_id)` and
 `search_policy_terms(query, coverage_type, top_k=4)`. RAG ingestion, provider/model
@@ -82,6 +98,10 @@ data/sample_claims.json       Ground truth for ten claims; Member 4
 tests/                       Existing data checks and skipped integration scaffolds
 tests/test_policy_api.py     Executable policy API contract tests
 backend/                     One FastAPI app with five module packages
+agents/                      LangGraph Intake Agent and model configuration
+mcp_server/                  Two read-only tools and mock/live adapters
+camunda/                     BPMN, DMN, review form and Operate screenshots
+workers/                     Policy validation and Intake Agent pyzeebe workers
 db/init/                     New-volume SQL initialization
 docs/                        Editable architecture and exports
 scripts/verify_api.py        Repeatable live checks against the seeded stack
@@ -90,7 +110,9 @@ README.md                    Team architecture, setup and contracts
 ```
 
 Use Docker Desktop with Linux containers and Docker Compose v2. From this
-repository, copy `.env.example` to `.env` if changing the local defaults, then:
+repository, create `.env` from `.env.example` on first setup and fill in the model
+API key if using intake. Preserve an existing `.env` and add missing settings
+from the example. The backend can use its synthetic defaults. Then:
 
 ```powershell
 docker compose config --quiet
@@ -125,6 +147,30 @@ Seed insertion preserves existing policy IDs. Substitute your configured user
 and database if overriding defaults. A host backend's `DATABASE_URL` must match
 any credential/port changes. `docker compose down` stops the stack and preserves
 its volume. No LLM key is required for this backend.
+
+### MCP and Camunda workers
+
+Install the combined host environment using the Python 3.12 commands above.
+Start these commands in separate terminals from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m mcp_server.server
+.\.venv\Scripts\python.exe -m workers.policy_worker
+.\.venv\Scripts\python.exe -m workers.intake_worker
+```
+
+The workers connect to a locally running Zeebe gateway at `localhost:26500`;
+the policy worker calls the backend on port 8001. Member 1 must supply the
+matching Camunda 8 Run setup/deployment instructions. Deploy the BPMN/DMN/form
+files from `camunda/`; `camunda/tests/intake-test.bpmn` isolates the intake task.
+Policy jobs need `policy_id` and `incident_date`; intake jobs need `claim_id`,
+`policy_id` and `incident_text`.
+
+`DATA_MODE=mock` uses the intake branch's own policy JSON and text clauses;
+embeddings and coverage evaluation still call the configured model provider.
+Use its `POL-CASCO-*` policies for that demo. These fixtures differ from Member
+4's PDF/claims and the backend's `POL001`-`POL006`. `DATA_MODE=live` cannot complete
+terms retrieval until the missing terms-search integration is implemented.
 
 ## Initial backend contracts
 
@@ -172,37 +218,55 @@ coverage/exclusions or authorize payment.
 
 For Member 3, policy reads return `policy_id`, lowercase `status`, uppercase
 `coverage_type`, `valid_from`, `valid_to`, and `deductible_eur`, without `found`:
-the cached MCP adapter adds `found` itself. Its proposed
+the MCP adapter adds `found` itself. Its proposed
 `POST /policies/terms/search` contract is reserved for Member 3's RAG integration
 and is not part of the policy slice. That branch's `POL-CASCO-*` fixtures and
 six-article mock terms differ from this checkout's data and need reconciliation.
 Its agent also rejects present-day expired policies before RAG; Member 3 must
 adjust that for historical claims and respect the backend's incident-date result.
-There is no agreed executable claims/documents API in the existing tests, so
-their modules will remain placeholders rather than fabricated CRUD endpoints.
+The assigned working claims/documents endpoints are still missing; Member 2
+must implement them and agree their request/response contracts with the team.
 
 ## Next steps
 
-1. Member 1: deploy BPMN/DMN and wire workers to `POST /policies/{policy_id}/validate`
-   on port 8001 before starting agents. Payments/notifications remain planned.
-2. Member 3: use `BACKEND_BASE_URL=http://localhost:8001` for a host MCP process;
+1. Member 1: provide Camunda setup/deployment instructions and verify the merged
+   policy/intake worker flow. The additional assessment, risk, payout and
+   notification tasks in the full TO-BE model remain future work.
+2. Member 2: implement the assigned claims and documents endpoints; current
+   packages/schemas are placeholders.
+3. Member 3: use `BACKEND_BASE_URL=http://localhost:8001` for a host MCP process;
    policy reads work, but `DATA_MODE=live` is not end-to-end ready until terms
-   ingestion/search and fixture reconciliation are complete.
-3. Member 4: replace skipped integration scaffolds, collect evidence, extend to 30
-   cases and assemble the final report. Report claims of completed agent/workflow
+   ingestion/search over Member 4's PDF and fixture reconciliation are complete.
+   Confirm the required Course LLM Gateway configuration.
+4. Member 4: replace skipped integration scaffolds, run the smoke tests, collect
+   evidence and assemble the final report. Report claims of completed agent/workflow
    functionality must be checked against the integrated implementation.
 
 ## Verification
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q -ra
+.\.venv\Scripts\python.exe -m pytest -q -ra --ignore=tests/test_smoke.py
+.\.venv\Scripts\python.exe -m pip check
+```
+
+The offline suite uses dependency overrides and needs no DB or API key. Fifteen
+team placeholder cases remain skipped. For the separate intake smoke suite, set
+`LLM_API_KEY` and working model/embedding settings in `.env`, free port 8000,
+then run:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_smoke.py -q -ra
+```
+
+This suite starts its own MCP server and makes external model/embedding calls.
+To check the running Compose stack and its original seeds separately:
+
+```powershell
 .\.venv\Scripts\python.exe scripts/verify_api.py
 ```
 
-The first uses dependency overrides and needs no DB or API key. The second checks
-the running Compose stack and original seed data. Fifteen unchanged team
-placeholders still skip, including three policy cases superseded by the new
-executable tests. See [verification.md](docs/verification.md) for exact test names,
+The offline skips include three policy cases superseded by the executable API
+tests. See [verification.md](docs/verification.md) for the earlier backend test names,
 database queries, observed results and report-ready evidence. Optional diagram
 regeneration: `python docs/render_architecture.py` with Pillow installed.
 

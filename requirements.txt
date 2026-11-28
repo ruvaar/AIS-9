@@ -1,5 +1,11 @@
+# Combined host environment for backend, MCP/intake, workers and tests.
 fastapi==0.115.12
-pydantic==2.11.4
 psycopg[binary]==3.2.9
 uvicorn==0.34.2
-python-dotenv==1.1.0
+mcp==1.30.0
+langgraph==1.2.24
+langchain-openai==1.8.5
+pydantic==2.14.4
+python-dotenv==1.2.4
+pytest==9.2.0
+-r requirements-workers.txt
