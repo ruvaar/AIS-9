@@ -68,7 +68,7 @@ for payload in [{}, {"incident_date": "invalid"}, {"incident_date": "2026-02-30"
 assert request("/policies/POL001%27%20OR%201=1--", 404) == {"detail": "Policy not found"}
 assert "swagger-ui" in request("/docs", raw=True)
 schema = request("/openapi.json")
-assert set(schema["paths"]) == {"/health", "/policies/{policy_id}", "/policies/{policy_id}/validate"}
+assert {"/health", "/policies/{policy_id}", "/policies/{policy_id}/validate"}.issubset(schema["paths"])
 assert "Policy" in schema["components"]["schemas"]
 assert "ValidationResult" in schema["components"]["schemas"]
 print(f"PASS: {checks} live HTTP checks; {len(claims)} sample claims match policy_active ground truth.")

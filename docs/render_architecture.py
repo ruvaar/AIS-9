@@ -1,15 +1,13 @@
 """Regenerate the editable architecture and matching SVG/PNG exports.
 
 Run from the repository root: python docs/render_architecture.py
-Requires Pillow only for PNG; diagram coordinates are shared by all formats.
+For PNG export, install Pillow with: python -m pip install Pillow
+Diagram coordinates are shared by all formats.
 """
 
 from pathlib import Path
 import math
 import xml.etree.ElementTree as ET
-
-from PIL import Image, ImageDraw, ImageFont
-
 
 OUT = Path(__file__).resolve().parent
 WIDTH, HEIGHT = 900, 1152
@@ -52,10 +50,10 @@ arrow([(838, 412), (838, 809)], ORANGE)
 arrow([(450, 949), (450, 987)], TEAL, both=True)
 
 text(32, 25, "Car insurance claims: system architecture", 25, True, NAVY, "left")
-text(32, 56, "Planned system and Member 2 milestone implementation scope", 18,
+text(32, 56, "Implemented policy checks and PDF retrieval; remaining workflow planned", 18,
      color=MUTED, align="left")
 box(32, 78, 20, 13, TEAL_FILL, TEAL, False)
-text(61, 85, "Policy / database milestone scope", 16, color=MUTED, align="left")
+text(61, 85, "Implemented components", 16, color=MUTED, align="left")
 box(392, 78, 20, 13)
 text(421, 85, "Planned functionality / integration", 16, color=MUTED, align="left")
 
@@ -82,20 +80,23 @@ text(450, 395, "Deterministic calls and structured agent results", 17, color=MUT
 text(576, 442, "jobs / structured results", 16, color=NAVY)
 
 box(32, 472, 756, 154)
-text(410, 494, "Three bounded agents: LangGraph + Pydantic", 20, True)
+text(410, 494, "Intake implemented; Assessment / Risk planned", 20, True)
 text(410, 518, "No business writes, payment approval or workflow control", 16, color=MUTED)
 for x, title, detail in [(48, "Intake", "Coverage / exclusions: RAG"),
                           (294, "Assessment", "Repair estimate PDF / OCR"),
                           (540, "Risk", "Claim history / fraud signals")]:
-    box(x, 539, 232, 69, "#FFFFFF")
+    current = title == "Intake"
+    box(x, 539, 232, 69, TEAL_FILL if current else "#FFFFFF",
+        TEAL if current else BORDER, not current)
     text(x + 116, 561, title + " Agent", 19, True)
     text(x + 116, 587, detail, 16, color=MUTED)
 text(484, 650, "MCP tools", 16, color=PURPLE)
 
-box(96, 674, 628, 78)
-text(410, 697, "Read-only MCP server: FastMCP", 21, True)
-text(410, 724, "Streamable HTTP :8000 / explicit tool allowlist", 17, color=MUTED)
-text(431, 781, "REST reads: policy / claims / documents", 16, color=BLUE, align="left")
+box(96, 674, 628, 78, TEAL_FILL, TEAL, False)
+text(410, 691, "Read-only MCP / Streamable HTTP :8000", 20, True)
+text(410, 715, "get_policy_details / search_policy_terms", 17, color=MUTED)
+text(410, 739, "Terms PDF + in-memory 768-dimension embeddings", 15, color=MUTED)
+text(431, 781, "REST: policy metadata", 16, color=BLUE, align="left")
 text(875, 612, "Direct REST: policy checks / simulated payment / notification", 17,
      True, ORANGE, rotate=-90)
 
@@ -107,15 +108,15 @@ for i, name in enumerate(["policy", "claims", "documents", "payment", "notificat
     current = name == "policy"
     box(x, 878, 152, 54, "#FFFFFF", TEAL if current else BORDER, not current)
     text(x + 76, 895, name, 18, True)
-    text(x + 76, 917, "milestone slice" if current else "planned", 15, color=MUTED)
+    text(x + 76, 917, "implemented" if current else "planned", 15, color=MUTED)
 text(526, 968, "SQL / Psycopg", 16, color=TEAL)
 
 box(32, 987, 836, 96, TEAL_FILL, TEAL, False)
 text(450, 1011, "One PostgreSQL 16 database + pgvector", 22, True)
 text(450, 1037, "Schemas: policy / claims / documents / payment / notification", 18)
-text(450, 1063, "Policy records in scope / 768-dimension policy embeddings planned", 16,
+text(450, 1063, "Policy records stored here; retrieval index lives in MCP", 16,
      color=MUTED)
-text(32, 1109, "RAG ingestion, embedding pipeline, payments and notifications remain planned.",
+text(32, 1109, "PDF retrieval implemented; claims/documents and payment/notification APIs planned.",
      16, color=MUTED, align="left")
 text(32, 1134, "MCP read-only annotations are metadata; production authorization is outside this milestone.",
      16, color=MUTED, align="left")
@@ -126,11 +127,12 @@ def svg_export():
     ET.register_namespace("", ns)
     root = ET.Element("{%s}svg" % ns, width=str(WIDTH), height=str(HEIGHT),
                       viewBox="0 0 %s %s" % (WIDTH, HEIGHT), role="img")
-    ET.SubElement(root, "title").text = "Car insurance claims: planned system architecture"
+    ET.SubElement(root, "title").text = "Car insurance claims: system architecture"
     ET.SubElement(root, "desc").text = (
         "Camunda workers coordinate three bounded agents through jobs and call one FastAPI "
-        "backend directly. Agents use read-only MCP; payment and notification calls bypass MCP. "
-        "One PostgreSQL database contains five schemas. Teal marks milestone implementation scope.")
+        "backend directly. Intake uses read-only MCP for policy metadata and PDF article retrieval; "
+        "Assessment and Risk remain planned. PDF embeddings are cached in MCP memory. Planned payment "
+        "and notification calls bypass MCP. PostgreSQL contains five schemas. Teal marks implemented components.")
     ET.SubElement(root, "rect", width=str(WIDTH), height=str(HEIGHT), fill="white")
     defs = ET.SubElement(root, "defs")
     for color in [NAVY, BLUE, PURPLE, ORANGE, TEAL]:
@@ -210,6 +212,8 @@ def drawio_export():
 
 
 def png_export():
+    from PIL import Image, ImageDraw, ImageFont
+
     scale = 2
     im = Image.new("RGB", (WIDTH * scale, HEIGHT * scale), "white")
     d = ImageDraw.Draw(im)
