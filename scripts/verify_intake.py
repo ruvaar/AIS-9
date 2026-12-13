@@ -71,6 +71,8 @@ def check_intake(claim, articles):
     result = IntakeResult.model_validate(run_intake_agent(
         claim_id, claim["policy_id"], incident_text(claim)
     ))
+    assert result.needs_human_review == bool(result.review_reasons), f"{claim_id}: {result.model_dump()}"
+    assert set(expected.get("review_reasons", [])).issubset(result.review_reasons), f"{claim_id}: {result.model_dump()}"
     if expected.get("error"):
         assert result.error == expected["error"], f"{claim_id}: {result.model_dump()}"
         assert not result.covered and result.confidence == 0.0
@@ -81,8 +83,6 @@ def check_intake(claim, articles):
         assert result.cited_articles and set(result.cited_articles).issubset(articles)
         citations = {f"Article {number}" for number in expected["relevant_articles"]}
         assert citations.issubset(set(result.cited_articles)), f"{claim_id}: missing expected citation"
-        if expected.get("needs_human_review"):
-            assert result.needs_human_review and result.confidence < 0.85, f"{claim_id}: {result.model_dump()}"
     print(f"PASS: {claim_id}, covered={result.covered}, citations={result.cited_articles}", flush=True)
 
 
@@ -97,7 +97,10 @@ def main():
         {
             "claim_id": "ambiguous", "policy_id": "POL001",
             "incident_description": "My car is damaged. I do not know when or how it happened. The cause and date are unclear.",
-            "expected": {"covered": False, "relevant_articles": [], "needs_human_review": True},
+            "expected": {
+                "covered": False, "relevant_articles": [],
+                "review_reasons": ["unclear_incident_date", "unclear_incident_cause"],
+            },
         },
         {
             "claim_id": "prompt-injection", "policy_id": "POL001", "incident_date": "2026-11-20",

@@ -65,7 +65,11 @@ def test_escalation_still_routes_to_the_existing_review_form():
 
 
 def test_intake_worker_preserves_review_flag_after_model_retry(monkeypatch):
-    decision = IntakeDecision(covered=True, cited_articles=["Article 4"], confidence=0.99, summary="Covered.")
+    decision = IntakeDecision(
+        covered=True, cited_articles=["Article 4"], confidence=0.99, summary="Covered.",
+        incident_date_clear=True, incident_cause_clear=True, sufficient_policy_evidence=True,
+        missing_information=[],
+    )
     payload = agent.finalize_result({
         "decision": decision, "had_error": True, "clauses": [{"article": "Article 4"}],
     })["result"].model_dump()
@@ -88,3 +92,4 @@ def test_intake_worker_preserves_review_flag_after_model_retry(monkeypatch):
     run_agent.assert_called_once_with("C002", "POL002", "Parking accident on 2026-11-20.")
     assert result == payload
     assert result["needs_human_review"] is True and result["confidence"] == 0.99
+    assert result["review_reasons"] == ["llm_retry"]

@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 import json
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
@@ -43,7 +43,9 @@ def context(monkeypatch):
     monkeypatch.setattr(agent, "ClientSession", session)
     model = Mock()
     model.with_structured_output.return_value.invoke.return_value = IntakeDecision(
-        covered=True, cited_articles=["Article 4"], confidence=0.95, summary="Parking damage is covered."
+        covered=True, cited_articles=["Article 4"], confidence=0.96, summary="Parking damage is covered.",
+        incident_date_clear=True, incident_cause_clear=True, sufficient_policy_evidence=True,
+        missing_information=[],
     )
     values["model"] = model
     values["get_llm"] = Mock(return_value=model)
@@ -57,12 +59,13 @@ def run(policy_id="POL001", text="On 2026-11-20 I hit a pillar while parking."):
     return IntakeResult.model_validate(output)
 
 
-def assert_review(result, error):
+def assert_review(result, error, reasons=("policy_error",)):
     assert result.error == error
     assert not result.covered
     assert result.confidence == 0.0
     assert result.needs_human_review
     assert result.cited_articles == []
+    assert result.review_reasons == list(reasons)
 
 
 @pytest.mark.parametrize("policy_id", ["", "POL 001", "../POL001", "POL001\n", "PÖL001"],
@@ -71,7 +74,7 @@ def test_invalid_policy_id_fails_before_clients(policy_id, monkeypatch):
     transport, llm = Mock(), Mock()
     monkeypatch.setattr(agent, "streamable_http_client", transport)
     monkeypatch.setattr(agent, "get_llm", llm)
-    assert_review(run(policy_id), "invalid_claim_input" if not policy_id else "invalid_policy_id")
+    assert_review(run(policy_id), "invalid_claim_input" if not policy_id else "invalid_policy_id", ("invalid_input",))
     transport.assert_not_called()
     llm.assert_not_called()
 
@@ -81,12 +84,31 @@ def test_success_keeps_the_pdf_citation_and_tool_arguments(context):
     assert result.covered and result.error is None
     assert result.cited_articles == ["Article 4"]
     assert not result.needs_human_review
+    assert result.review_reasons == []
     assert context["calls"] == [
         ("get_policy_details", {"policy_id": "POL001"}),
         ("search_policy_terms", {
             "query": "On 2026-11-20 I hit a pillar while parking.", "coverage_type": "CASCO", "top_k": 4,
         }),
     ]
+
+
+@pytest.mark.parametrize("evidence,reason", [
+    ({"incident_date_clear": False}, "unclear_incident_date"),
+    ({"incident_cause_clear": False}, "unclear_incident_cause"),
+    ({"sufficient_policy_evidence": False}, "insufficient_policy_evidence"),
+    ({"missing_information": ["Which vehicle was damaged?"]}, "missing_information"),
+])
+def test_incomplete_evidence_requires_review_despite_high_confidence(context, evidence, reason):
+    invoke = context["model"].with_structured_output.return_value.invoke
+    invoke.return_value = invoke.return_value.model_dump() | evidence
+
+    result = run()
+
+    assert result.error is None and result.covered
+    assert result.confidence == 0.96 and result.cited_articles == ["Article 4"]
+    assert result.needs_human_review
+    assert result.review_reasons == [reason]
 
 
 def test_incident_text_cannot_replace_an_expired_policy(context):
@@ -144,19 +166,18 @@ def test_transport_failure_requires_review(context, monkeypatch):
 
 @pytest.mark.parametrize("citations", [[], ["Article 999"]], ids=["missing", "invented"])
 def test_unsupported_model_citations_require_review(context, citations):
-    context["model"].with_structured_output.return_value.invoke.return_value = IntakeDecision(
-        covered=True, cited_articles=citations, confidence=0.99, summary="Covered."
-    )
-    assert_review(run(), "unsupported_or_missing_citations")
+    invoke = context["model"].with_structured_output.return_value.invoke
+    invoke.return_value = invoke.return_value.model_dump() | {"cited_articles": citations}
+    assert_review(run(), "unsupported_or_missing_citations", ("invalid_citations",))
 
 
 def test_low_confidence_requires_human_review(context):
-    context["model"].with_structured_output.return_value.invoke.return_value = IntakeDecision(
-        covered=False, cited_articles=["Article 4"], confidence=0.4, summary="Incident details are unclear."
-    )
+    invoke = context["model"].with_structured_output.return_value.invoke
+    invoke.return_value = invoke.return_value.model_dump() | {"confidence": 0.4}
     result = run()
     assert result.error is None
     assert result.confidence < 0.85 and result.needs_human_review
+    assert result.review_reasons == ["low_confidence"]
 
 
 def test_model_retry_preserves_human_review(context):
@@ -165,11 +186,25 @@ def test_model_retry_preserves_human_review(context):
     invoke.side_effect = [ValueError("Malformed response"), decision]
     result = run()
     assert result.error is None and result.needs_human_review
+    assert result.review_reasons == ["llm_retry"]
     assert invoke.call_count == 2
 
 
 def test_model_failure_stops_after_three_attempts(context):
     invoke = context["model"].with_structured_output.return_value.invoke
     invoke.side_effect = ValueError("Malformed response")
-    assert_review(run(), "structured_output_failed")
+    assert_review(run(), "structured_output_failed", ("llm_retry", "llm_error"))
     assert invoke.call_count == 3
+
+
+def test_review_reasons_accumulate_on_invalid_citations_after_retry(context):
+    invoke = context["model"].with_structured_output.return_value.invoke
+    decision = invoke.return_value.model_dump() | {"incident_date_clear": False, "cited_articles": []}
+    invoke.side_effect = [ValueError("Malformed response"), decision]
+
+    assert_review(run(), "unsupported_or_missing_citations", ("unclear_incident_date", "llm_retry", "invalid_citations"))
+
+
+def test_graph_failure_requires_review(monkeypatch):
+    monkeypatch.setattr(agent.intake_graph, "ainvoke", AsyncMock(side_effect=RuntimeError("Graph failed")))
+    assert_review(run(), "intake_execution_failed", ("runtime_error",))

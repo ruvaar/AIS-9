@@ -61,7 +61,10 @@ async def verify(address):
         cases = [claims["C002"], claims["C007"], {
             "claim_id": "ambiguous", "policy_id": "POL001",
             "incident_description": "My car is damaged. I do not know when or how it happened. The cause and date are unclear.",
-            "expected": {"covered": False, "relevant_articles": [], "needs_human_review": True},
+            "expected": {
+                "covered": False, "relevant_articles": [],
+                "review_reasons": ["unclear_incident_date", "unclear_incident_cause"],
+            },
         }]
         for claim in cases:
             text = claim["incident_description"]
@@ -74,12 +77,11 @@ async def verify(address):
             expected = claim["expected"]
             assert result.get("error") is None, result
             assert result["covered"] is expected["covered"], result
-            assert type(result["needs_human_review"]) is bool, result
+            assert result["needs_human_review"] is bool(result["review_reasons"]), result
             assert 0 <= result["confidence"] <= 1, result
             citations = {f"Article {number}" for number in expected["relevant_articles"]}
             assert citations.issubset(set(result["cited_articles"])), result
-            if expected.get("needs_human_review"):
-                assert result["needs_human_review"] and result["confidence"] < 0.85, result
+            assert set(expected.get("review_reasons", [])).issubset(result["review_reasons"]), result
 
             decision = await client.evaluate_decision(
                 decision_key=None, decision_id="claim-decision", variables={
