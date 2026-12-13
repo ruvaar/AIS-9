@@ -1,6 +1,9 @@
+from datetime import date
 from typing import TypedDict
 
 from pydantic import BaseModel, Field
+
+from mcp_server.schemas import PolicyDetails
 
 
 class _CoverageDecision(BaseModel):
@@ -15,7 +18,11 @@ class _CoverageDecision(BaseModel):
 
 class IntakeDecision(_CoverageDecision):
     incident_date_clear: bool = Field(
-        description="Whether the incident text provides a clear date for the incident.",
+        description="Whether the caller's date or the incident text establishes a clear incident date.",
+    )
+    extracted_incident_date: str | None = Field(
+        default=None,
+        description="Incident date explicitly stated in the incident text, as YYYY-MM-DD or null.",
     )
     incident_cause_clear: bool = Field(
         description="Whether the incident text clearly explains how the damage occurred.",
@@ -38,7 +45,9 @@ class IntakeState(TypedDict, total=False):
     claim_id: str
     policy_id: str
     incident_text: str
-    policy: dict
+    incident_date: str | None
+    reference_date: date
+    policy: PolicyDetails
     clauses: list[dict]
     decision: IntakeDecision
     had_error: bool

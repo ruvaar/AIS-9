@@ -18,7 +18,8 @@ async def main():
     async def intake_agent(
         claim_id: str,
         policy_id: str,
-        incident_text: str
+        incident_text: str,
+        incident_date: str | None = None,
     ) -> dict:
 
         print(f"Analyzing claim: {claim_id}")
@@ -27,7 +28,8 @@ async def main():
             run_intake_agent,
             claim_id,
             policy_id,
-            incident_text
+            incident_text,
+            incident_date=incident_date,
         )
 
         print(f"Intake Agent result: {result}")

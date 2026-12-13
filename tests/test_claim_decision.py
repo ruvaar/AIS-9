@@ -1,8 +1,11 @@
 import asyncio
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 import xml.etree.ElementTree as ET
+
+import pytest
 
 from agents.intake_agent import agent
 from agents.intake_agent.schemas import IntakeDecision
@@ -64,13 +67,15 @@ def test_escalation_still_routes_to_the_existing_review_form():
     assert task.find(".//z:formDefinition", ns).attrib["formId"] == "claim-review"
 
 
-def test_intake_worker_preserves_review_flag_after_model_retry(monkeypatch):
+@pytest.mark.parametrize("incident_date", [None, "2026-11-20"])
+def test_intake_worker_preserves_review_flag_after_model_retry(monkeypatch, incident_date):
     decision = IntakeDecision(
         covered=True, cited_articles=["Article 4"], confidence=0.99, summary="Covered.",
         incident_date_clear=True, incident_cause_clear=True, sufficient_policy_evidence=True,
         missing_information=[],
     )
     payload = agent.finalize_result({
+        "incident_date": "2026-11-20", "reference_date": date(2026, 12, 13),
         "decision": decision, "had_error": True, "clauses": [{"article": "Article 4"}],
     })["result"].model_dump()
     assert payload["needs_human_review"] is True
@@ -88,8 +93,11 @@ def test_intake_worker_preserves_review_flag_after_model_retry(monkeypatch):
     monkeypatch.setattr(intake_worker, "ZeebeWorker", lambda channel: worker)
     monkeypatch.setattr(intake_worker, "run_intake_agent", run_agent)
     asyncio.run(intake_worker.main())
-    result = asyncio.run(tasks["intake-agent"]("C002", "POL002", "Parking accident on 2026-11-20."))
-    run_agent.assert_called_once_with("C002", "POL002", "Parking accident on 2026-11-20.")
+    variables = {"incident_date": incident_date} if incident_date else {}
+    result = asyncio.run(tasks["intake-agent"]("C002", "POL002", "Parking accident on 2026-11-20.", **variables))
+    run_agent.assert_called_once_with(
+        "C002", "POL002", "Parking accident on 2026-11-20.", incident_date=incident_date,
+    )
     assert result == payload
     assert result["needs_human_review"] is True and result["confidence"] == 0.99
     assert result["review_reasons"] == ["llm_retry"]
