@@ -1,0 +1,2 @@
+# Estimate fixtures must keep their exact bytes (SHA-256 duplicate detection).
+data/estimates/** binary

@@ -57,6 +57,14 @@ python -s scripts/verify_workers.py
 python -s scripts/verify_decision.py
 ```
 
+## Evaluation data
+
+`data/eval_dataset_30.json` contains 30 synthetic claims with expected results;
+the estimate PDFs in `data/estimates/` are generated from it with
+`python -s scripts/generate_estimates.py`. See
+[docs/evaluation_dataset.md](docs/evaluation_dataset.md). The manual AS-IS
+baseline procedure is in [docs/as_is_baseline.md](docs/as_is_baseline.md).
+
 ## Status
 
 Policy lookup, incident-date validation and MCP retrieval over the terms PDF are
