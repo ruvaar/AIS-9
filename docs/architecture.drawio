@@ -1,2 +1,366 @@
 <?xml version='1.0' encoding='utf-8'?>
-<mxfile host="app.diagrams.net" type="device"><diagram name="System architecture" id="architecture"><mxGraphModel dx="900" dy="1152" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="900" pageHeight="1152" math="0" shadow="0"><root><mxCell id="0" /><mxCell id="1" parent="0" /><mxCell id="2" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#386A9A;dashed=0;endArrow=block;endFill=1;startArrow=none;startFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="202" y="174" as="sourcePoint" /><mxPoint x="202" y="218" as="targetPoint" /></mxGeometry></mxCell><mxCell id="3" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#386A9A;dashed=0;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="698" y="174" as="sourcePoint" /><mxPoint x="698" y="218" as="targetPoint" /></mxGeometry></mxCell><mxCell id="4" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#17324D;dashed=1;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="450" y="310" as="sourcePoint" /><mxPoint x="450" y="350" as="targetPoint" /></mxGeometry></mxCell><mxCell id="5" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#17324D;dashed=1;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="450" y="412" as="sourcePoint" /><mxPoint x="450" y="472" as="targetPoint" /></mxGeometry></mxCell><mxCell id="6" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#7255A1;dashed=0;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="410" y="626" as="sourcePoint" /><mxPoint x="410" y="674" as="targetPoint" /></mxGeometry></mxCell><mxCell id="7" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#386A9A;dashed=0;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="410" y="752" as="sourcePoint" /><mxPoint x="410" y="809" as="targetPoint" /></mxGeometry></mxCell><mxCell id="8" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#A86013;dashed=0;endArrow=block;endFill=1;startArrow=none;startFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="838" y="412" as="sourcePoint" /><mxPoint x="838" y="809" as="targetPoint" /></mxGeometry></mxCell><mxCell id="9" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#147A73;dashed=0;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="450" y="949" as="sourcePoint" /><mxPoint x="450" y="987" as="targetPoint" /></mxGeometry></mxCell><mxCell id="10" value="Car insurance claims: system architecture" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=25;fontStyle=1;fontColor=#17324D;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="32" y="0" width="853" height="50" as="geometry" /></mxCell><mxCell id="11" value="Implemented policy checks and PDF retrieval; remaining workflow planned" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="32" y="38" width="853" height="36" as="geometry" /></mxCell><mxCell id="12" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#EDF8F5;strokeColor=#147A73;strokeWidth=1.7;dashed=0;" vertex="1" parent="1"><mxGeometry x="32" y="78" width="20" height="13" as="geometry" /></mxCell><mxCell id="13" value="Implemented components" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="61" y="69" width="824" height="32" as="geometry" /></mxCell><mxCell id="14" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#F4F6F9;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="392" y="78" width="20" height="13" as="geometry" /></mxCell><mxCell id="15" value="Planned functionality / integration" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="421" y="69" width="464" height="32" as="geometry" /></mxCell><mxCell id="16" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#F4F6F9;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="32" y="112" width="340" height="62" as="geometry" /></mxCell><mxCell id="17" value="Customer" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="149.6" y="114" width="104.8" height="40" as="geometry" /></mxCell><mxCell id="18" value="Simple claim submission form" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="57.96000000000001" y="140" width="288.08" height="34" as="geometry" /></mxCell><mxCell id="19" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#F4F6F9;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="528" y="112" width="340" height="62" as="geometry" /></mxCell><mxCell id="20" value="Human adjuster" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="610.8" y="114" width="174.39999999999998" height="40" as="geometry" /></mxCell><mxCell id="21" value="Review through Camunda Tasklist" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="539.1700000000001" y="140" width="317.65999999999997" height="34" as="geometry" /></mxCell><mxCell id="22" value="submit claim" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#386A9A;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="211.32" y="180" width="123.35999999999999" height="32" as="geometry" /></mxCell><mxCell id="23" value="review tasks" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#386A9A;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="700.32" y="180" width="123.35999999999999" height="32" as="geometry" /></mxCell><mxCell id="24" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#F4F6F9;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="32" y="218" width="836" height="92" as="geometry" /></mxCell><mxCell id="25" value="Camunda 8 owns process state and execution order" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=21;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="151.68" y="220" width="596.64" height="42" as="geometry" /></mxCell><mxCell id="26" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=0;" vertex="1" parent="1"><mxGeometry x="48" y="266" width="194" height="27" as="geometry" /></mxCell><mxCell id="27" value="BPMN processes" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="74.04" y="264" width="141.92" height="32" as="geometry" /></mxCell><mxCell id="28" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=0;" vertex="1" parent="1"><mxGeometry x="252" y="266" width="194" height="27" as="geometry" /></mxCell><mxCell id="29" value="DMN decisions" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="282.68" y="264" width="132.64" height="32" as="geometry" /></mxCell><mxCell id="30" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=0;" vertex="1" parent="1"><mxGeometry x="456" y="266" width="194" height="27" as="geometry" /></mxCell><mxCell id="31" value="Tasklist: human tasks" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="449.56" y="264" width="206.88" height="32" as="geometry" /></mxCell><mxCell id="32" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=0;" vertex="1" parent="1"><mxGeometry x="660" y="266" width="192" height="27" as="geometry" /></mxCell><mxCell id="33" value="Operate: monitoring" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="661.84" y="264" width="188.32" height="32" as="geometry" /></mxCell><mxCell id="34" value="jobs / retries" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#17324D;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="466.04" y="314" width="141.92" height="32" as="geometry" /></mxCell><mxCell id="35" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#F4F6F9;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="32" y="350" width="836" height="62" as="geometry" /></mxCell><mxCell id="36" value="Job workers / REST adapter" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="293.20000000000005" y="352" width="313.59999999999997" height="40" as="geometry" /></mxCell><mxCell id="37" value="Deterministic calls and structured agent results" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="207.36" y="378" width="485.28" height="34" as="geometry" /></mxCell><mxCell id="38" value="jobs / structured results" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#17324D;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="454.0" y="426" width="243.99999999999997" height="32" as="geometry" /></mxCell><mxCell id="39" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#F4F6F9;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="32" y="472" width="756" height="154" as="geometry" /></mxCell><mxCell id="40" value="Intake implemented; Assessment / Risk planned" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="143.0" y="474" width="534.0" height="40" as="geometry" /></mxCell><mxCell id="41" value="No business writes, payment approval or workflow control" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="144.16000000000003" y="502" width="531.68" height="32" as="geometry" /></mxCell><mxCell id="42" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#EDF8F5;strokeColor=#147A73;strokeWidth=1.7;dashed=0;" vertex="1" parent="1"><mxGeometry x="48" y="539" width="232" height="69" as="geometry" /></mxCell><mxCell id="43" value="Intake Agent" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="91.88000000000001" y="542" width="144.23999999999998" height="38" as="geometry" /></mxCell><mxCell id="44" value="Coverage / exclusions: RAG" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="37.360000000000014" y="571" width="253.27999999999997" height="32" as="geometry" /></mxCell><mxCell id="45" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="294" y="539" width="232" height="69" as="geometry" /></mxCell><mxCell id="46" value="Assessment Agent" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="315.84000000000003" y="542" width="188.32" height="38" as="geometry" /></mxCell><mxCell id="47" value="Repair estimate PDF / OCR" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="288.0" y="571" width="243.99999999999997" height="32" as="geometry" /></mxCell><mxCell id="48" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="540" y="539" width="232" height="69" as="geometry" /></mxCell><mxCell id="49" value="Risk Agent" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="594.9" y="542" width="122.19999999999999" height="38" as="geometry" /></mxCell><mxCell id="50" value="Claim history / fraud signals" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="515.44" y="571" width="281.12" height="32" as="geometry" /></mxCell><mxCell id="51" value="MCP tools" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#7255A1;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="436.24" y="634" width="95.52" height="32" as="geometry" /></mxCell><mxCell id="52" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#EDF8F5;strokeColor=#147A73;strokeWidth=1.7;dashed=0;" vertex="1" parent="1"><mxGeometry x="96" y="674" width="628" height="78" as="geometry" /></mxCell><mxCell id="53" value="Read-only MCP / Streamable HTTP :8000" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="189.4" y="671" width="441.2" height="40" as="geometry" /></mxCell><mxCell id="54" value="get_policy_details / search_policy_terms" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="206.8" y="698" width="406.4" height="34" as="geometry" /></mxCell><mxCell id="55" value="Terms PDF + in-memory 768-dimension embeddings" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="203.9" y="724" width="412.2" height="30" as="geometry" /></mxCell><mxCell id="56" value="REST: policy metadata" style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#386A9A;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="431" y="765" width="454" height="32" as="geometry" /></mxCell><mxCell id="57" value="Direct REST: policy checks / simulated payment / notification" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#A86013;rotation=-90;spacing=0;" vertex="1" parent="1"><mxGeometry x="568.27" y="595" width="613.4599999999999" height="34" as="geometry" /></mxCell><mxCell id="58" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#EDF8F5;strokeColor=#147A73;strokeWidth=1.7;dashed=0;" vertex="1" parent="1"><mxGeometry x="32" y="809" width="836" height="140" as="geometry" /></mxCell><mxCell id="59" value="One FastAPI modular monolith" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="265.36" y="810" width="369.28" height="44" as="geometry" /></mxCell><mxCell id="60" value="One backend application / REST :8001" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="266.52" y="840" width="366.96" height="34" as="geometry" /></mxCell><mxCell id="61" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#147A73;strokeWidth=1.7;dashed=0;" vertex="1" parent="1"><mxGeometry x="48" y="878" width="152" height="54" as="geometry" /></mxCell><mxCell id="62" value="policy" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="86.68" y="877" width="74.63999999999999" height="36" as="geometry" /></mxCell><mxCell id="63" value="implemented" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="70.15" y="902" width="107.69999999999999" height="30" as="geometry" /></mxCell><mxCell id="64" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="211" y="878" width="152" height="54" as="geometry" /></mxCell><mxCell id="65" value="claims" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="249.68" y="877" width="74.63999999999999" height="36" as="geometry" /></mxCell><mxCell id="66" value="planned" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="250.55" y="902" width="72.9" height="30" as="geometry" /></mxCell><mxCell id="67" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="374" y="878" width="152" height="54" as="geometry" /></mxCell><mxCell id="68" value="documents" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="397.02" y="877" width="105.96" height="36" as="geometry" /></mxCell><mxCell id="69" value="planned" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="413.55" y="902" width="72.9" height="30" as="geometry" /></mxCell><mxCell id="70" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="537" y="878" width="152" height="54" as="geometry" /></mxCell><mxCell id="71" value="payment" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="570.46" y="877" width="85.08" height="36" as="geometry" /></mxCell><mxCell id="72" value="planned" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="576.55" y="902" width="72.9" height="30" as="geometry" /></mxCell><mxCell id="73" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#FFFFFF;strokeColor=#A4B2C0;strokeWidth=1.7;dashed=1;" vertex="1" parent="1"><mxGeometry x="700" y="878" width="152" height="54" as="geometry" /></mxCell><mxCell id="74" value="notification" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="707.36" y="877" width="137.27999999999997" height="36" as="geometry" /></mxCell><mxCell id="75" value="planned" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=15;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="739.55" y="902" width="72.9" height="30" as="geometry" /></mxCell><mxCell id="76" value="SQL / Psycopg" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#147A73;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="459.68" y="952" width="132.64" height="32" as="geometry" /></mxCell><mxCell id="77" value="" style="rounded=1;whiteSpace=wrap;html=0;arcSize=10;fillColor=#EDF8F5;strokeColor=#147A73;strokeWidth=1.7;dashed=0;" vertex="1" parent="1"><mxGeometry x="32" y="987" width="836" height="96" as="geometry" /></mxCell><mxCell id="78" value="One PostgreSQL 16 database + pgvector" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=22;fontStyle=1;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="207.94000000000003" y="989" width="484.11999999999995" height="44" as="geometry" /></mxCell><mxCell id="79" value="Schemas: policy / claims / documents / payment / notification" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#243B50;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="125.58000000000004" y="1019" width="648.8399999999999" height="36" as="geometry" /></mxCell><mxCell id="80" value="Policy records stored here; retrieval index lives in MCP" style="text;html=0;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="184.16000000000003" y="1047" width="531.68" height="32" as="geometry" /></mxCell><mxCell id="81" value="PDF retrieval implemented; claims/documents and payment/notification APIs planned." style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="32" y="1093" width="853" height="32" as="geometry" /></mxCell><mxCell id="82" value="MCP read-only annotations are metadata; production authorization is outside this milestone." style="text;html=0;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=0;fontColor=#53677B;rotation=0;spacing=0;" vertex="1" parent="1"><mxGeometry x="32" y="1118" width="853" height="32" as="geometry" /></mxCell></root></mxGraphModel></diagram></mxfile>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="architecture" name="Four-layer system architecture">
+    <mxGraphModel dx="1040" dy="1160" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1040" pageHeight="1160" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Car insurance claims | System architecture" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=27;fontStyle=1;fontColor=#23364B;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10.100000000000001" width="570" height="37.8" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Four-layer target design; backend status checked against this checkout." style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#586A7E;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="49.4" width="580" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="channels" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#F5F7FA;strokeColor=#B5C2D2;strokeWidth=1.4;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="90" width="1000" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="channels-number" value="LAYER 1" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="channels">
+          <mxGeometry x="22.5" y="16.200000000000003" width="67" height="19.599999999999998" as="geometry" />
+        </mxCell>
+        <mxCell id="channels-label-0" value="Channels" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="channels">
+          <mxGeometry x="15.0" y="37.099999999999994" width="82" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="portal" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#73869D;strokeWidth=1.5;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="channels">
+          <mxGeometry x="120" y="20" width="360" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="portal-title" value="Customer portal" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=21;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="portal">
+          <mxGeometry x="94.0" y="7.299999999999997" width="172" height="29.4" as="geometry" />
+        </mxCell>
+        <mxCell id="portal-detail" value="Claim submission" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="portal">
+          <mxGeometry x="105.5" y="34.400000000000006" width="149" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="tasklist" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#267E6B;strokeWidth=1.5;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="channels">
+          <mxGeometry x="570" y="20" width="360" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="tasklist-title" value="Camunda Tasklist" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=21;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="tasklist">
+          <mxGeometry x="84.5" y="7.299999999999997" width="191" height="29.4" as="geometry" />
+        </mxCell>
+        <mxCell id="tasklist-detail" value="Human adjuster review" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="tasklist">
+          <mxGeometry x="84.0" y="34.400000000000006" width="192" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="process" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFBF1;strokeColor=#D6B36C;strokeWidth=1.4;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="238" width="1000" height="154" as="geometry" />
+        </mxCell>
+        <mxCell id="process-number" value="LAYER 2" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="process">
+          <mxGeometry x="22.5" y="38.19999999999999" width="67" height="19.599999999999998" as="geometry" />
+        </mxCell>
+        <mxCell id="process-label-0" value="Process" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="process">
+          <mxGeometry x="20.0" y="59.10000000000002" width="72" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="process-label-1" value="orchestration" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="process">
+          <mxGeometry x="1.0" y="81.80000000000001" width="110" height="22.4" as="geometry" />
+        </mxCell>
+        <mxCell id="camunda" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFF3D4;strokeColor=#C28A29;strokeWidth=1.5;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="process">
+          <mxGeometry x="120" y="14" width="810" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="camunda-title" value="Camunda 8" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=23;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="camunda">
+          <mxGeometry x="339.0" y="7.899999999999977" width="132" height="32.199999999999996" as="geometry" />
+        </mxCell>
+        <mxCell id="camunda-detail" value="BPMN execution · DMN rules · Human tasks · Retries · Monitoring" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="camunda">
+          <mxGeometry x="136.5" y="38.39999999999998" width="537" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="workers" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#C28A29;strokeWidth=1.5;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="process">
+          <mxGeometry x="120" y="100" width="810" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="workers-title" value="Job workers / REST adapter" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="workers">
+          <mxGeometry x="268.0" y="7.0" width="274" height="28.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ai" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FAF7FD;strokeColor=#B9A1D1;strokeWidth=1.4;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="430" width="1000" height="288" as="geometry" />
+        </mxCell>
+        <mxCell id="ai-number" value="LAYER 3" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="ai">
+          <mxGeometry x="22.5" y="105.20000000000005" width="67" height="19.599999999999998" as="geometry" />
+        </mxCell>
+        <mxCell id="ai-label-0" value="AI agents" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="ai">
+          <mxGeometry x="14.5" y="126.10000000000002" width="83" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="ai-label-1" value="&amp; MCP" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="ai">
+          <mxGeometry x="25.0" y="148.10000000000002" width="62" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="agent-runtime" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#F4EDFA;strokeColor=#B9A1D1;strokeWidth=1.5;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="ai">
+          <mxGeometry x="308" y="20" width="634" height="144" as="geometry" />
+        </mxCell>
+        <mxCell id="agent-runtime-title" value="LangGraph · Structured Pydantic outputs" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#8A67AA;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="agent-runtime">
+          <mxGeometry x="136.0" y="6.399999999999977" width="362" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="intake" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#8A67AA;strokeWidth=1.5;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="agent-runtime">
+          <mxGeometry x="12" y="38" width="190" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="intake-title" value="Intake Agent" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="intake">
+          <mxGeometry x="33.0" y="7.699999999999989" width="124" height="26.599999999999998" as="geometry" />
+        </mxCell>
+        <mxCell id="intake-detail-0" value="Coverage / exclusions" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="intake">
+          <mxGeometry x="7.5" y="35.10000000000002" width="175" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="intake-detail-1" value="RAG" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="intake">
+          <mxGeometry x="73.0" y="58.10000000000002" width="44" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="assessment" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#8A67AA;strokeWidth=1.5;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="agent-runtime">
+          <mxGeometry x="222" y="38" width="190" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="assessment-title" value="Assessment Agent" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="assessment">
+          <mxGeometry x="3.5" y="7.699999999999989" width="183" height="26.599999999999998" as="geometry" />
+        </mxCell>
+        <mxCell id="assessment-detail-0" value="Repair estimate" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="assessment">
+          <mxGeometry x="32.0" y="35.10000000000002" width="126" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="assessment-detail-1" value="PDF / OCR" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="assessment">
+          <mxGeometry x="48.5" y="58.10000000000002" width="93" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="risk" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#8A67AA;strokeWidth=1.5;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="agent-runtime">
+          <mxGeometry x="432" y="38" width="190" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="risk-title" value="Risk Agent" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=19;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="risk">
+          <mxGeometry x="40.5" y="7.699999999999989" width="109" height="26.599999999999998" as="geometry" />
+        </mxCell>
+        <mxCell id="risk-detail-0" value="Claim history" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="risk">
+          <mxGeometry x="41.5" y="35.10000000000002" width="107" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="risk-detail-1" value="Fraud indicators" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="risk">
+          <mxGeometry x="30.5" y="58.10000000000002" width="129" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="gemini" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFF7FA;strokeColor=#B36C8C;strokeWidth=1.5;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="ai">
+          <mxGeometry x="120" y="65" width="174" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="gemini-title" value="Google Gemini" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="gemini">
+          <mxGeometry x="11.0" y="10.0" width="152" height="28.0" as="geometry" />
+        </mxCell>
+        <mxCell id="gemini-detail" value="LLM API" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#B36C8C;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="gemini">
+          <mxGeometry x="48.5" y="38.39999999999998" width="77" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#EEF0FB;strokeColor=#747EB8;strokeWidth=1.5;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="ai">
+          <mxGeometry x="320" y="222" width="610" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp-title" value="Read-only FastMCP server" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=21;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="mcp">
+          <mxGeometry x="166.0" y="4.2999999999999545" width="278" height="29.4" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp-detail" value="Streamable HTTP · Explicit tool allowlist" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="mcp">
+          <mxGeometry x="141.5" y="29.399999999999977" width="327" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="backend" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#F2F7FD;strokeColor=#83A8CC;strokeWidth=1.4;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="756" width="1000" height="314" as="geometry" />
+        </mxCell>
+        <mxCell id="backend-number" value="LAYER 4" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=14;fontStyle=1;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="backend">
+          <mxGeometry x="22.5" y="118.20000000000005" width="67" height="19.599999999999998" as="geometry" />
+        </mxCell>
+        <mxCell id="backend-label-0" value="Backend" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="backend">
+          <mxGeometry x="18.0" y="139.10000000000002" width="76" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="backend-label-1" value="&amp; persistence" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=16;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="backend">
+          <mxGeometry x="-0.5" y="161.79999999999995" width="113" height="22.4" as="geometry" />
+        </mxCell>
+        <mxCell id="fastapi" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#477BA9;strokeWidth=2;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="backend">
+          <mxGeometry x="120" y="24" width="810" height="158" as="geometry" />
+        </mxCell>
+        <mxCell id="fastapi-title" value="Python FastAPI · One modular monolith · :8001" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=21;fontStyle=1;fontColor=#477BA9;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="fastapi">
+          <mxGeometry x="162.5" y="8.299999999999955" width="485" height="29.4" as="geometry" />
+        </mxCell>
+        <mxCell id="policy" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#EEF8F4;strokeColor=#267E6B;strokeWidth=1.7;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="fastapi">
+          <mxGeometry x="12" y="44" width="146" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="policy-title" value="policy" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="policy">
+          <mxGeometry x="40.0" y="4.0" width="66" height="28.0" as="geometry" />
+        </mxCell>
+        <mxCell id="policy-status" value="Lookup + dates" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#267E6B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="policy">
+          <mxGeometry x="11.5" y="27.100000000000023" width="123" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="claims" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FCFCFE;strokeColor=#477BA9;strokeWidth=1.7;dashed=1;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="fastapi">
+          <mxGeometry x="170" y="44" width="146" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="claims-title" value="claims" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="claims">
+          <mxGeometry x="37.5" y="4.0" width="71" height="28.0" as="geometry" />
+        </mxCell>
+        <mxCell id="claims-status" value="Planned" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="claims">
+          <mxGeometry x="39.0" y="27.100000000000023" width="68" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="documents" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FCFCFE;strokeColor=#477BA9;strokeWidth=1.7;dashed=1;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="fastapi">
+          <mxGeometry x="328" y="44" width="146" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="documents-title" value="documents" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="documents">
+          <mxGeometry x="16.0" y="4.0" width="114" height="28.0" as="geometry" />
+        </mxCell>
+        <mxCell id="documents-status" value="Planned" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="documents">
+          <mxGeometry x="39.0" y="27.100000000000023" width="68" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="payment" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FCFCFE;strokeColor=#B36F70;strokeWidth=1.7;dashed=1;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="fastapi">
+          <mxGeometry x="486" y="44" width="146" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="payment-title" value="payment" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="payment">
+          <mxGeometry x="28.0" y="4.0" width="90" height="28.0" as="geometry" />
+        </mxCell>
+        <mxCell id="payment-status" value="Planned" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="payment">
+          <mxGeometry x="39.0" y="27.100000000000023" width="68" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="notification" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FCFCFE;strokeColor=#B36F70;strokeWidth=1.7;dashed=1;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="fastapi">
+          <mxGeometry x="644" y="44" width="154" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="notification-title" value="notification" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=20;fontStyle=1;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="notification">
+          <mxGeometry x="18.5" y="4.0" width="117" height="28.0" as="geometry" />
+        </mxCell>
+        <mxCell id="notification-status" value="Planned" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="notification">
+          <mxGeometry x="43.0" y="27.100000000000023" width="68" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="api-contract" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#F5FAFD;strokeColor=#D2DFEA;strokeWidth=1;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="fastapi">
+          <mxGeometry x="12" y="105" width="786" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="policy-get" value="GET /policies/{policy_id}" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#477BA9;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="api-contract">
+          <mxGeometry x="14" y="-0.6000000000000227" width="202" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="policy-validate" value="POST /policies/{policy_id}/validate" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#477BA9;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="api-contract">
+          <mxGeometry x="14" y="19.399999999999977" width="281" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="health-get" value="GET /health" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#477BA9;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="api-contract">
+          <mxGeometry x="596.0" y="9.399999999999977" width="104" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#EAF3FC;strokeColor=#477BA9;strokeWidth=2;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="backend">
+          <mxGeometry x="120" y="220" width="810" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres-title" value="One PostgreSQL 16 database · pgvector enabled" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=21;fontStyle=1;fontColor=#477BA9;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="postgres">
+          <mxGeometry x="154.0" y="4.2999999999999545" width="502" height="29.4" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres-schemas" value="5 logical schemas: policy · claims · documents · payment · notification" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#23364B;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="postgres">
+          <mxGeometry x="122.5" y="30.399999999999977" width="565" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres-state" value="policy.policies: 6 seeds · Other schemas empty · RAG storage planned" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="postgres">
+          <mxGeometry x="134.5" y="54.09999999999991" width="541" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="submit-label" value="REST · Submit claim" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#73869D;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="335" y="205.4" width="175" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="review-label" value="Human tasks" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#267E6B;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="785" y="205.4" width="113" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="agent-jobs-label" value="Jobs / agent results" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#8A67AA;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="661" y="398.4" width="164" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="tools-label" value="MCP tools / results" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#747EB8;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="666" y="609.4" width="159" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="rest-label" value="REST reads" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#477BA9;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="452" y="728.4" width="106" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="direct-label" value="Direct REST · Policy + planned payment / notification" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=17;fontStyle=1;fontColor=#B66D25;align=center;verticalAlign=middle;rotation=-90;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="794.0" y="569.1" width="432" height="23.799999999999997" as="geometry" />
+        </mxCell>
+        <mxCell id="sql-label" value="SQL · Psycopg" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#477BA9;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="563" y="945.4" width="129" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-title" value="Backend:" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=1;fontColor=#23364B;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1090.4" width="89" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-implemented" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#EEF8F4;strokeColor=#267E6B;strokeWidth=1.5;dashed=0;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="109" y="1095" width="23" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-implemented-label" value="Implemented" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#23364B;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="142" y="1090.4" width="112" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-planned" value="" style="rounded=1;arcSize=10;whiteSpace=wrap;html=0;fillColor=#FFFFFF;strokeColor=#477BA9;strokeWidth=1.5;dashed=1;container=1;collapsible=0;recursiveResize=0;" vertex="1" parent="1">
+          <mxGeometry x="278" y="1095" width="23" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-planned-label" value="Planned" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#23364B;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="311" y="1090.4" width="74" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-external" value="Other layers: runtime not verified" style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#586A7E;align=left;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="482" y="1090.4" width="269" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="agent-constraint" value="Agents: no direct database access, payment approval or process control." style="text;html=0;strokeColor=none;fillColor=none;whiteSpace=nowrap;overflow=visible;fontFamily=Arial;fontSize=18;fontStyle=0;fontColor=#586A7E;align=center;verticalAlign=middle;rotation=0;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="225.5" y="1123.4" width="589" height="25.2" as="geometry" />
+        </mxCell>
+        <mxCell id="channels-divider" value="" style="edgeStyle=none;html=0;strokeWidth=1;strokeColor=#B5C2D2;endArrow=none;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=3 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="132" y="104" as="sourcePoint" />
+            <mxPoint x="132" y="186" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="process-divider" value="" style="edgeStyle=none;html=0;strokeWidth=1;strokeColor=#D6B36C;endArrow=none;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=3 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="132" y="252" as="sourcePoint" />
+            <mxPoint x="132" y="378" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ai-divider" value="" style="edgeStyle=none;html=0;strokeWidth=1;strokeColor=#B9A1D1;endArrow=none;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=3 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="132" y="444" as="sourcePoint" />
+            <mxPoint x="132" y="704" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="backend-divider" value="" style="edgeStyle=none;html=0;strokeWidth=1;strokeColor=#83A8CC;endArrow=none;endFill=1;startArrow=none;startFill=1;dashed=1;dashPattern=3 4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="132" y="770" as="sourcePoint" />
+            <mxPoint x="132" y="1056" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="submit" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#73869D;endArrow=block;endFill=1;startArrow=none;startFill=1;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.2222222222222222;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="portal" target="camunda">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="320" y="174" as="sourcePoint" />
+            <mxPoint x="320" y="252" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="review" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#267E6B;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.7777777777777778;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="tasklist" target="camunda">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="770" y="174" as="sourcePoint" />
+            <mxPoint x="770" y="252" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="camunda-jobs" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#C28A29;endArrow=block;endFill=1;startArrow=none;startFill=1;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="camunda" target="workers">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="545" y="320" as="sourcePoint" />
+            <mxPoint x="545" y="338" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="agent-jobs" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#8A67AA;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.6234567901234568;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="workers" target="agent-runtime">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="645" y="380" as="sourcePoint" />
+            <mxPoint x="645" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="gemini-api" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#B36C8C;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1.0;exitY=0.5256410256410257;exitPerimeter=0;entryX=0.0;entryY=0.5454545454545454;entryPerimeter=0;" edge="1" parent="1" source="gemini" target="intake">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="314" y="536" as="sourcePoint" />
+            <mxPoint x="340" y="536" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="intake-tools" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#747EB8;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.1557377049180328;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="intake" target="mcp">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="435" y="576" as="sourcePoint" />
+            <mxPoint x="435" y="652" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="assessment-tools" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#747EB8;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="assessment" target="mcp">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="645" y="576" as="sourcePoint" />
+            <mxPoint x="645" y="652" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="risk-tools" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#747EB8;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.8442622950819673;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="risk" target="mcp">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="855" y="576" as="sourcePoint" />
+            <mxPoint x="855" y="652" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mcp-rest" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#477BA9;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.1557377049180328;exitY=1.0;exitPerimeter=0;entryX=0.36419753086419754;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="mcp" target="fastapi">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="435" y="706" as="sourcePoint" />
+            <mxPoint x="435" y="780" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="direct-rest" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#B66D25;endArrow=block;endFill=1;startArrow=none;startFill=1;exitX=1.0;exitY=0.5;exitPerimeter=0;entryX=1.0;entryY=0.14556962025316456;entryPerimeter=0;" edge="1" parent="1" source="workers" target="fastapi">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="950" y="359" as="sourcePoint" />
+            <mxPoint x="950" y="803" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="991" y="359" />
+              <mxPoint x="991" y="803" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="sql" value="" style="edgeStyle=none;html=0;strokeWidth=2;strokeColor=#477BA9;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.5;exitY=1.0;exitPerimeter=0;entryX=0.5;entryY=0.0;entryPerimeter=0;" edge="1" parent="1" source="fastapi" target="postgres">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="545" y="938" as="sourcePoint" />
+            <mxPoint x="545" y="976" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
