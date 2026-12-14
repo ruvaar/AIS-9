@@ -1,2 +1,3 @@
-# Estimate fixtures must keep their exact bytes (SHA-256 duplicate detection).
+# Keep PDF bytes intact for cross-reference offsets and estimate hashes.
 data/estimates/** binary
+data/insurance_terms.pdf binary
