@@ -110,7 +110,7 @@ def run_session() -> None:
             "manual_policy_valid": ask("Policy valid on the incident date? Y/N", {"Y", "N"}),
             "manual_covered": ask("Covered? Y/N/UNCLEAR/NOT_CHECKED", {"Y", "N", "UNCLEAR", "NOT_CHECKED"}),
             "manual_articles": ask("Articles you relied on, separated by ';' (e.g. 3;12)"),
-            "manual_repair_total_eur": ask("Repair total you accepted in EUR (empty if none)", kind="amount"),
+            "manual_repair_total_eur": ask("Stated estimate total in EUR (empty if unavailable)", kind="amount"),
             "manual_fraud_indicators": ask("Fraud or document problems noticed (empty if none)"),
             "manual_decision": ask("Decision APPROVE/REJECT/ESCALATE", set(MANUAL_TO_PROCESS)),
             "notes": ask("Notes (interruptions, difficulties; optional)"),
@@ -118,6 +118,12 @@ def run_session() -> None:
         save_rows(columns, rows)
         print("  Saved.")
     print("\nSession complete. Run: python -s scripts/as_is_session.py summary")
+
+
+def matches_stated_total(entered: str, stated: float | None) -> bool:
+    if stated is None:
+        return not entered.strip()
+    return bool(entered.strip()) and abs(Decimal(entered) - Decimal(str(stated))) <= AMOUNT_TOLERANCE
 
 
 def find_mistakes(row: dict, claim: dict) -> list[str]:
@@ -131,11 +137,12 @@ def find_mistakes(row: dict, claim: dict) -> list[str]:
         if (row["manual_covered"] == "Y") is not expected["covered"]:
             mistakes.append("coverage")
     stated = claim["estimate"]["stated_total_eur"]
-    assessment = expected["assessment"]
-    if expected["decision"] == "AUTO_APPROVE" and assessment and assessment["valid_format"]:
-        entered = row["manual_repair_total_eur"]
-        if not entered or abs(Decimal(entered) - Decimal(str(stated))) > AMOUNT_TOLERANCE:
-            mistakes.append(f"repair total {entered or 'missing'} (expected {stated})")
+    entered = row["manual_repair_total_eur"]
+    if not matches_stated_total(entered, stated):
+        mistakes.append(f"repair total {entered or 'missing'}")
+    cited_articles = {article.strip() for article in row["manual_articles"].split(";") if article.strip()}
+    if cited_articles.difference(map(str, expected["decision_articles"])):
+        mistakes.append("cited article")
     noticed = bool(row["manual_fraud_indicators"].strip())
     if expected["fraud_indicators"] and not noticed:
         mistakes.append("missed fraud indicator " + "/".join(expected["fraud_indicators"]))
@@ -150,23 +157,27 @@ def run_summary(write: bool) -> None:
     if missing:
         sys.exit(f"Baseline incomplete, not measured yet: {', '.join(missing)}")
 
-    total_mistakes = 0
+    total_mistakes = correct_totals = 0
     for row in rows:
-        mistakes = find_mistakes(row, claims[row["claim_id"]])
+        claim = claims[row["claim_id"]]
+        mistakes = find_mistakes(row, claim)
         total_mistakes += len(mistakes)
+        correct_totals += matches_stated_total(row["manual_repair_total_eur"], claim["estimate"]["stated_total_eur"])
         row["mistakes"], row["mistake_details"] = str(len(mistakes)), "; ".join(mistakes)
         print(f"{row['claim_id']}  {row['category']:21} {row['active_time_seconds']:>5} s  "
               f"{row['manual_steps']:>3} steps  {row['manual_decision']:9} mistakes={len(mistakes)} "
               f"{row['mistake_details']}")
     count = len(rows)
     times = [int(row["active_time_seconds"]) for row in rows]
-    steps = [int(row["manual_steps"]) for row in rows]
+    total_steps = sum(int(row["manual_steps"]) for row in rows)
     wrong_routes = sum(1 for row in rows if row["mistake_details"].startswith("decision"))
+    correct_routes = count - wrong_routes
     print(f"\nClaims: {count}")
     print(f"Average active time: {sum(times) / count:.1f} s (min {min(times)}, max {max(times)}, total {sum(times)})")
-    print(f"Average manual steps: {sum(steps) / count:.1f}")
-    print(f"Mistakes: {total_mistakes} in total, {wrong_routes} wrong decisions "
-          f"({count - wrong_routes}/{count} correct)")
+    print(f"Manual steps: {total_steps} total, {total_steps / count:.1f} average")
+    print(f"Decision accuracy: {correct_routes}/{count} ({correct_routes / count:.1%})")
+    print(f"Extraction accuracy: {correct_totals}/{count} ({correct_totals / count:.1%})")
+    print(f"Mistakes: {total_mistakes} in total, {wrong_routes} wrong decisions")
     if write:
         save_rows(columns, rows)
         print(f"Mistake columns written to {BASELINE.relative_to(ROOT)}")

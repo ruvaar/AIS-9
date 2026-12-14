@@ -4,21 +4,11 @@ Ten claims from the 30-case dataset are processed by hand, as a claims clerk
 would without the TO-BE system. The results go to `data/as_is_baseline.csv` and
 are later compared with the same ten claims in the automated run.
 
-**Blind rule:** until all ten claims are recorded, do not open
-`data/eval_dataset_30.json`, `docs/evaluation_dataset.md` or the test files. They
-contain the expected answers. Ideally the person doing this has not designed
-the dataset. If a dataset author does it, mention this in the report as a
-limitation.
-
-## Selected claims
-
-C001, C004, C005, C006, C007, C010, C012, C015, C023, C027. They cover normal
-covered claims (4), a high-value claim (1), an expired policy and an exclusion
-(2), fraud signals (2) and an invalid PDF (1). This roughly matches the
-non-security categories in the 30-case set. The prompt-injection cases are left
-out because they test the automated agents, not a human clerk. The helper shows
-the claims in a fixed mixed order (`session_order`), so similar cases do not
-follow each other.
+**Blind rule:** use the session helper as your source for claim inputs. Review
+`data/as_is_baseline.csv`, `data/eval_dataset_30.json`,
+`docs/evaluation_dataset.md` and the test files after all ten claims are
+recorded. Ideally the person doing this has not designed the dataset. If a
+dataset author does it, mention this in the report as a limitation.
 
 ## What you may use
 
@@ -42,7 +32,7 @@ claim:
 1. Press Enter. The claim is shown and the **timer starts**.
 2. Process the claim: check the policy, coverage, the estimate and the history,
    then decide APPROVE, REJECT or ESCALATE (send to an adjuster). Write the
-   decision and the accepted repair total on paper.
+   decision and the stated estimate total, if available, on paper.
 3. Press Enter to **stop the timer**. Answering the helper's questions
    afterwards is not timed.
 
@@ -70,17 +60,21 @@ that you closed is a new step.
 After all ten rows are saved, run:
 
 ```powershell
-python -s scripts/as_is_session.py summary          # prints averages and mistakes
+python -s scripts/as_is_session.py summary          # prints metrics and mistakes
 python -s scripts/as_is_session.py summary --write  # also fills the mistake columns
 ```
+
+The summary reports average active time, total and average manual steps, and
+decision and extraction accuracy. Extraction is correct within 1 EUR of the
+stated total, or with a blank value when the total is unavailable.
 
 Each of the following counts as one mistake:
 
 - the decision is not an acceptable decision for that claim
 - the policy validity is wrong
 - the coverage answer is wrong (UNCLEAR and NOT_CHECKED are not counted)
-- for claims that should be approved, the accepted total differs from the
-  estimate by more than 1 EUR
+- the recorded total fails the extraction check
+- a cited article does not support the expected decision
 - a known fraud indicator was not noticed
 
 The summary refuses to run while any row is still empty. Never fill the time or
