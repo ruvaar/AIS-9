@@ -1,0 +1,72 @@
+{
+  "RE-C001-VALID": {
+    "workshop": "Atlas Panel Works (fictional)",
+    "vehicle": "2022 Alder Compact",
+    "line_amounts_eur": [400, 250, 200],
+    "calculated_total_eur": 850,
+    "declared_total_eur": 850,
+    "document_valid": true,
+    "issues": [],
+    "needs_human_review": false
+  },
+  "RE-C002-VALID": {
+    "workshop": "Birch Motor Care (fictional)",
+    "vehicle": "2021 Birch City",
+    "line_amounts_eur": [200, 100, 150],
+    "calculated_total_eur": 450,
+    "declared_total_eur": 450,
+    "document_valid": true,
+    "issues": [],
+    "needs_human_review": false
+  },
+  "RE-C003-VALID": {
+    "workshop": "Cedar Dent Studio (fictional)",
+    "vehicle": "2020 Cedar Touring",
+    "line_amounts_eur": [600, 450, 150],
+    "calculated_total_eur": 1200,
+    "declared_total_eur": 1200,
+    "document_valid": true,
+    "issues": [],
+    "needs_human_review": false
+  },
+  "RE-C004-VALID": {
+    "workshop": "Atlas Panel Works (fictional)",
+    "vehicle": "2023 Dune Estate",
+    "line_amounts_eur": [650, 550, 300, 500],
+    "calculated_total_eur": 2000,
+    "declared_total_eur": 2000,
+    "document_valid": true,
+    "issues": [],
+    "needs_human_review": false
+  },
+  "RE-C005-VALID": {
+    "workshop": "Birch Motor Care (fictional)",
+    "vehicle": "2024 Elm Sedan",
+    "line_amounts_eur": [900, 800, 1000, 600, 1200],
+    "calculated_total_eur": 4500,
+    "declared_total_eur": 4500,
+    "document_valid": true,
+    "issues": [],
+    "needs_human_review": false
+  },
+  "RE-C001-INCORRECT_TOTAL": {
+    "workshop": "Atlas Panel Works (fictional)",
+    "vehicle": "2022 Alder Compact",
+    "line_amounts_eur": [400, 250, 200],
+    "calculated_total_eur": 850,
+    "declared_total_eur": 950,
+    "document_valid": false,
+    "issues": ["DECLARED_TOTAL_MISMATCH"],
+    "needs_human_review": true
+  },
+  "RE-C002-MISSING_TOTAL": {
+    "workshop": "Birch Motor Care (fictional)",
+    "vehicle": "2021 Birch City",
+    "line_amounts_eur": [200, 100, 150],
+    "calculated_total_eur": 450,
+    "declared_total_eur": null,
+    "document_valid": false,
+    "issues": ["MISSING_DECLARED_TOTAL"],
+    "needs_human_review": true
+  }
+}

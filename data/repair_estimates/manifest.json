@@ -1,0 +1,30 @@
+{
+  "RE-C001-VALID": {
+    "filename": "RE-C001-VALID.pdf",
+    "claim_id": "C001"
+  },
+  "RE-C002-VALID": {
+    "filename": "RE-C002-VALID.pdf",
+    "claim_id": "C002"
+  },
+  "RE-C003-VALID": {
+    "filename": "RE-C003-VALID.pdf",
+    "claim_id": "C003"
+  },
+  "RE-C004-VALID": {
+    "filename": "RE-C004-VALID.pdf",
+    "claim_id": "C004"
+  },
+  "RE-C005-VALID": {
+    "filename": "RE-C005-VALID.pdf",
+    "claim_id": "C005"
+  },
+  "RE-C001-INCORRECT_TOTAL": {
+    "filename": "RE-C001-INCORRECT_TOTAL.pdf",
+    "claim_id": "C001"
+  },
+  "RE-C002-MISSING_TOTAL": {
+    "filename": "RE-C002-MISSING_TOTAL.pdf",
+    "claim_id": "C002"
+  }
+}
