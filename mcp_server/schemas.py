@@ -1,4 +1,5 @@
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -22,3 +23,15 @@ class PolicyClause(BaseModel):
 
 class PolicyTermsSearchResult(BaseModel):
     matches: list[PolicyClause]
+
+
+class RepairEstimateResult(BaseModel):
+    claim_id: str
+    document_id: str
+    page_count: int = Field(default=0, ge=0)
+    text: str = ""
+    error: Literal[
+        "DOCUMENT_UNAVAILABLE", "INVALID_CONTENT_TYPE", "UNREADABLE_PDF",
+        "EMPTY_TEXT", "BACKEND_UNAVAILABLE", "BACKEND_ERROR",
+    ] | None = None
+    retryable: bool = False

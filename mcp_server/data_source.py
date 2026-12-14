@@ -2,13 +2,16 @@ import math
 import os
 import re
 from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import quote
 
 import httpx
 from pypdf import PdfReader
+from pypdf.errors import PyPdfError
 
 from agents.config import get_embeddings
+from mcp_server.schemas import RepairEstimateResult
 
 
 POLICY_TERMS_PDF = Path(__file__).resolve().parents[1] / "data" / "insurance_terms.pdf"
@@ -62,6 +65,40 @@ def fetch_policy(policy_id: str) -> dict | None:
         return None
     response.raise_for_status()
     return response.json()
+
+
+def fetch_repair_estimate(claim_id: str, document_id: str) -> RepairEstimateResult:
+    if not claim_id.strip() or not document_id.strip():
+        raise ValueError("Provide nonblank claim_id and document_id.")
+    result = RepairEstimateResult(claim_id=claim_id, document_id=document_id)
+    base_url = os.getenv("BACKEND_BASE_URL", "http://localhost:8001").rstrip("/")
+    try:
+        response = httpx.get(
+            f"{base_url}/documents/{quote(document_id, safe='')}/content",
+            params={"claim_id": claim_id}, timeout=10,
+        )
+    except httpx.RequestError:
+        return result.model_copy(update={"error": "BACKEND_UNAVAILABLE", "retryable": True})
+    # Backend owns claim association; its 404 covers missing, mismatched and unavailable files.
+    if response.status_code == 404:
+        return result.model_copy(update={"error": "DOCUMENT_UNAVAILABLE"})
+    if response.status_code == 429 or response.status_code >= 500:
+        return result.model_copy(update={"error": "BACKEND_UNAVAILABLE", "retryable": True})
+    if response.status_code != 200:
+        return result.model_copy(update={"error": "BACKEND_ERROR"})
+    if response.headers.get("content-type", "").split(";")[0].strip().lower() != "application/pdf":
+        return result.model_copy(update={"error": "INVALID_CONTENT_TYPE"})
+    try:
+        reader = PdfReader(BytesIO(response.content), strict=True)
+        if reader.is_encrypted:
+            return result.model_copy(update={"error": "UNREADABLE_PDF"})
+        page_count = len(reader.pages)
+        text = "\n\n".join(page.extract_text() or "" for page in reader.pages).strip()
+    except (PyPdfError, ValueError, OSError, NotImplementedError):
+        return result.model_copy(update={"error": "UNREADABLE_PDF"})
+    if not text:
+        return result.model_copy(update={"page_count": page_count, "error": "EMPTY_TEXT"})
+    return result.model_copy(update={"page_count": page_count, "text": text})
 
 
 def _cosine(left: list[float], right: list[float]) -> float:
