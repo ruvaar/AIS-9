@@ -3,6 +3,7 @@ from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
 
 from backend.db import get_connection
+from backend.documents.router import router as documents_router
 from backend.policy.router import router as policy_router
 
 app = FastAPI(
@@ -12,6 +13,7 @@ app = FastAPI(
 )
 
 app.include_router(policy_router)
+app.include_router(documents_router)
 
 
 @app.exception_handler(psycopg.Error)

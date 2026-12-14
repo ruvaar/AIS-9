@@ -157,18 +157,17 @@ def generate(output_dir=OUTPUT):
     claims = json.loads((ROOT / "data/sample_claims.json").read_text(encoding="utf-8"))
     claims_by_id = {claim["claim_id"]: claim for claim in claims}
     output_dir.mkdir(parents=True, exist_ok=True)
-    manifest = {}
+    generated = []
     cases = [(claim_id, "valid") for claim_id in REPAIRS]
     cases += [("C001", "incorrect_total"), ("C002", "missing_total")]
     for claim_id, variant in cases:
         document_id = f"RE-{claim_id}-{variant.upper()}"
         filename = f"{document_id}.pdf"
         write_pdf(output_dir / filename, render_estimate(claims_by_id[claim_id], document_id, variant))
-        manifest[document_id] = {"filename": filename, "claim_id": claim_id}
-    (output_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    return manifest
+        generated.append(filename)
+    return generated
 
 
 if __name__ == "__main__":
     generated = generate()
-    print(f"Generated {len(generated)} synthetic PDFs and manifest in {OUTPUT}")
+    print(f"Generated {len(generated)} synthetic PDFs in {OUTPUT}")

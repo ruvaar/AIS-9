@@ -10,7 +10,6 @@ from scripts.generate_repair_estimates import generate
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCUMENTS = ROOT / "data/repair_estimates"
-MANIFEST = json.loads((DOCUMENTS / "manifest.json").read_text(encoding="utf-8"))
 EXPECTED = json.loads(
     (ROOT / "tests/fixtures/repair_estimate_expected.json").read_text(encoding="utf-8")
 )
@@ -21,24 +20,23 @@ CLAIMS = {
 
 
 def test_fixture_inventory():
-    assert set(MANIFEST) == set(EXPECTED)
-    assert len(MANIFEST) == 7
-    assert {entry["filename"] for entry in MANIFEST.values()} == {
+    assert len(EXPECTED) == 7
+    assert {entry["storage_key"] for entry in EXPECTED.values()} == {
         path.name for path in DOCUMENTS.glob("*.pdf")
     }
     valid_claims = {
-        MANIFEST[key]["claim_id"] for key, value in EXPECTED.items() if value["document_valid"]
+        EXPECTED[key]["claim_id"] for key, value in EXPECTED.items() if value["document_valid"]
     }
     assert valid_claims == {"C001", "C002", "C003", "C004", "C005"}
     assert len({value["workshop"] for value in EXPECTED.values()}) == 3
 
 
-@pytest.mark.parametrize("document_id", list(MANIFEST))
+@pytest.mark.parametrize("document_id", list(EXPECTED))
 def test_readable_pdf_content_and_financials(document_id):
-    entry = MANIFEST[document_id]
+    entry = EXPECTED[document_id]
     expected = EXPECTED[document_id]
     claim = CLAIMS[entry["claim_id"]]
-    reader = PdfReader(DOCUMENTS / entry["filename"], strict=True)
+    reader = PdfReader(DOCUMENTS / entry["storage_key"], strict=True)
     assert len(reader.pages) == 1
     assert not reader.is_encrypted
     page = reader.pages[0]
@@ -84,6 +82,8 @@ def test_readable_pdf_content_and_financials(document_id):
 
 
 def test_generation_is_reproducible(tmp_path):
-    assert generate(tmp_path) == MANIFEST
-    for filename in ["manifest.json", *(entry["filename"] for entry in MANIFEST.values())]:
+    generated = generate(tmp_path)
+    assert set(generated) == {entry["storage_key"] for entry in EXPECTED.values()}
+    assert {path.name for path in tmp_path.iterdir()} == set(generated)
+    for filename in generated:
         assert (tmp_path / filename).read_bytes() == (DOCUMENTS / filename).read_bytes()

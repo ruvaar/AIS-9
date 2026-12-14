@@ -1,1 +1,1 @@
-"""Planned document metadata/storage module; no OCR implemented yet."""
+"""Read-only document content backed by PostgreSQL metadata and filesystem storage."""
