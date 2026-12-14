@@ -1,0 +1,45 @@
+from typing import Literal, TypedDict
+
+from pydantic import BaseModel, Field
+
+
+class RepairLineItem(BaseModel):
+    description: str | None
+    amount: str | None = Field(description="Printed extended line amount, not unit price; null if missing or ambiguous.")
+
+
+class ExtractedEstimate(BaseModel):
+    workshop_name: str | None
+    estimate_number: str | None
+    currency: str | None
+    line_items: list[RepairLineItem]
+    declared_total: str | None = Field(description="Printed declared total; never calculate or infer a missing total.")
+    assessment_confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
+    ambiguities: list[str]
+    missing_information: list[str]
+
+
+class AssessmentResult(ExtractedEstimate):
+    claim_id: str
+    document_id: str
+    declared_total_eur: float | None = None
+    calculated_total_eur: float | None = None
+    total_eur: float | None = None
+    validation_passed: bool = False
+    validation_errors: list[str] = Field(default_factory=list)
+    assessment_needs_review: bool = True
+    assessment_error: str | None = None
+    assessment_failure_type: Literal["document", "technical"] | None = None
+    assessment_retryable: bool = False
+
+
+class AssessmentState(TypedDict, total=False):
+    claim_id: str
+    document_id: str
+    document_text: str
+    estimate: ExtractedEstimate
+    assessment_had_retry: bool
+    assessment_error: str
+    assessment_failure_type: Literal["document", "technical"]
+    assessment_retryable: bool
+    result: AssessmentResult
