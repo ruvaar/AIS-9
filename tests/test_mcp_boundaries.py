@@ -1,15 +1,22 @@
 import asyncio
-from unittest.mock import Mock
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
+import httpx
 import pytest
+from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
+from mcp.shared.memory import create_connected_server_and_client_session
 
 from mcp_server import server
+from mcp_server.schemas import EstimateTextResult, PolicyDetails, PolicyTermsSearchResult
+from scripts import verify_intake, verify_repair_estimate
 
 
 def test_mcp_tool_schemas_and_read_only_boundaries():
     tools = {tool.name: tool for tool in asyncio.run(server.mcp.list_tools())}
-    assert set(tools) == {"get_policy_details", "search_policy_terms", "get_estimate_text"}
+    assert set(tools) == {"get_policy_details", "search_policy_terms", "get_estimate_text", "get_claim_document_meta"}
     assert all(tool.annotations.readOnlyHint for tool in tools.values())
     assert all(not tool.annotations.destructiveHint for tool in tools.values())
     assert all(tool.annotations.idempotentHint for tool in tools.values())
@@ -18,6 +25,8 @@ def test_mcp_tool_schemas_and_read_only_boundaries():
     assert tools["search_policy_terms"].inputSchema["required"] == ["query"]
     assert tools["search_policy_terms"].inputSchema["properties"]["top_k"]["minimum"] == 1
     assert tools["get_estimate_text"].inputSchema["required"] == ["claim_id", "document_id"]
+    assert tools["get_claim_document_meta"].inputSchema["required"] == ["claim_id", "document_id"]
+    assert "sha256_hash" in tools["get_claim_document_meta"].outputSchema["properties"]
 
 
 def test_mcp_dispatches_only_the_requested_policy_id(monkeypatch):
@@ -30,7 +39,8 @@ def test_mcp_dispatches_only_the_requested_policy_id(monkeypatch):
     lookup.assert_called_once_with("POL001")
 
 
-@pytest.mark.parametrize("name", ["execute_payment", "create_claim", "send_notification", "get_repair_estimate"])
+@pytest.mark.parametrize("name", ["execute_payment", "create_claim", "send_notification", "get_repair_estimate",
+                                  "upload_document"])
 def test_unexposed_write_tools_are_rejected(name):
     with pytest.raises(ToolError, match="Unknown tool"):
         asyncio.run(server.mcp.call_tool(name, {"claim_id": "C001", "amount": 5000}))
@@ -42,3 +52,69 @@ def test_invalid_tool_input_fails_before_backend_lookup(monkeypatch):
     with pytest.raises(ToolError):
         asyncio.run(server.mcp.call_tool("get_policy_details", {"policy_id": ""}))
     lookup.assert_not_called()
+
+
+@pytest.mark.parametrize("verifier", [verify_intake, verify_repair_estimate])
+def test_agent_verifier_ignores_unrelated_mcp_tools(monkeypatch, verifier):
+    mcp = FastMCP("Agent verification test")
+    policy = PolicyDetails(found=True, policy_id="POL001", status="active")
+    clause = {"article": "Article 1", "clause_id": "1", "score": 1.0, "text": "Policy clause"}
+
+    def get_policy_details(policy_id: str) -> PolicyDetails:
+        assert policy_id == "POL001"
+        return policy
+
+    def search_policy_terms(query: str, coverage_type: str | None, top_k: int) -> PolicyTermsSearchResult:
+        return PolicyTermsSearchResult(matches=[clause])
+
+    def get_estimate_text(claim_id: str, document_id: str) -> EstimateTextResult:
+        return EstimateTextResult(claim_id=claim_id, document_id=document_id, page_count=1, text="Estimate")
+
+    def unrelated_tool() -> str:
+        pytest.fail("Agent verifier must not call the unrelated tool")
+
+    # Intentionally lacks read-only annotations and a structured output schema.
+    mcp.add_tool(unrelated_tool, structured_output=False)
+    if verifier is verify_intake:
+        for fn in (get_policy_details, search_policy_terms):
+            mcp.add_tool(fn, annotations=server.READ_ONLY)
+        monkeypatch.setattr(verifier.httpx, "get", lambda *args, **kwargs: httpx.Response(
+            200, json=policy.model_dump(mode="json", exclude={"found"}),
+            request=httpx.Request("GET", "http://backend.test/policies/POL001"),
+        ))
+        monkeypatch.setattr(verifier, "read_pdf_clauses", lambda path: [clause])
+        check = verifier.check_mcp({
+            "policy_id": "POL001", "incident_description": "Test claim",
+            "expected": {"relevant_articles": [1]},
+        })
+    else:
+        mcp.add_tool(get_estimate_text, annotations=server.READ_ONLY)
+        check = verifier.verify("CLAIM", "DOC", None)
+
+    @asynccontextmanager
+    async def transport(*args, **kwargs):
+        async with create_connected_server_and_client_session(mcp) as session:
+            yield session, None, None
+
+    @asynccontextmanager
+    async def reuse_initialized_session(session, _write):
+        # The in-memory transport has already completed the MCP handshake.
+        yield SimpleNamespace(
+            initialize=AsyncMock(), list_tools=session.list_tools, call_tool=session.call_tool,
+        )
+
+    monkeypatch.setattr(verifier, "streamable_http_client", transport)
+    monkeypatch.setattr(verifier, "ClientSession", reuse_initialized_session)
+    asyncio.run(check)
+
+
+def test_central_boundary_rejects_an_extra_tool():
+    def unrelated_tool() -> EstimateTextResult:
+        pytest.fail("Inventory tests must not invoke tools")
+
+    server.mcp.add_tool(unrelated_tool, annotations=server.READ_ONLY)
+    try:
+        with pytest.raises(AssertionError, match="unrelated_tool"):
+            test_mcp_tool_schemas_and_read_only_boundaries()
+    finally:
+        server.mcp.remove_tool("unrelated_tool")

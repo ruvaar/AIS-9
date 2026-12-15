@@ -13,3 +13,4 @@ htmlcov/
 .idea/
 .vscode/
 AGENTS.md
+/data/uploads/

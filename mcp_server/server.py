@@ -4,7 +4,8 @@ from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from mcp_server.data_source import fetch_policy, fetch_estimate_text, search_terms
+from backend.documents.schemas import DocumentMetadata
+from mcp_server.data_source import fetch_claim_document_meta, fetch_policy, fetch_estimate_text, search_terms
 from mcp_server.schemas import PolicyDetails, PolicyTermsSearchResult, EstimateTextResult
 
 
@@ -49,6 +50,15 @@ def get_estimate_text(
     This tool does not assess repairs or make claim decisions.
     """
     return fetch_estimate_text(claim_id, document_id)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_claim_document_meta(
+    claim_id: Annotated[str, Field(min_length=1, pattern=r"\S")],
+    document_id: Annotated[str, Field(min_length=1, pattern=r"\S")],
+) -> DocumentMetadata:
+    """Look up persisted metadata and SHA-256 for one document on a claim."""
+    return fetch_claim_document_meta(claim_id, document_id)
 
 
 if __name__ == "__main__":

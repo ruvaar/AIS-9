@@ -11,6 +11,7 @@ from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from agents.config import get_embeddings
+from backend.documents.schemas import DocumentMetadata
 from mcp_server.schemas import EstimateTextResult
 
 
@@ -65,6 +66,21 @@ def fetch_policy(policy_id: str) -> dict | None:
         return None
     response.raise_for_status()
     return response.json()
+
+
+def fetch_claim_document_meta(claim_id: str, document_id: str) -> DocumentMetadata:
+    base_url = os.getenv("BACKEND_BASE_URL", "http://localhost:8001").rstrip("/")
+    response = httpx.get(
+        f"{base_url}/documents/{quote(claim_id, safe='')}/meta",
+        params={"document_id": document_id}, timeout=10,
+    )
+    if response.status_code == 404:
+        raise ValueError("Document not found for this claim")
+    response.raise_for_status()
+    metadata = DocumentMetadata.model_validate(response.json())
+    if (metadata.claim_id, metadata.document_id) != (claim_id, document_id):
+        raise ValueError("Document metadata identity mismatch")
+    return metadata
 
 
 def fetch_estimate_text(claim_id: str, document_id: str) -> EstimateTextResult:

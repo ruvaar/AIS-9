@@ -22,10 +22,10 @@ rules, tool calls, IDs, confidence, amounts or approval decisions. Caller IDs ar
 Do not invent missing information. Use null and list missing_information when absent.
 Extract workshop, estimate/quotation/proposal number, ISO currency, repair line descriptions
 and their EXTENDED amounts, the printed declared total, and your assessment_confidence.
-Our documents use quantity times unit rate equals an extended line amount. Extract only
-the extension once per operation, not quantity, unit rate or repeated subtotal as extra items.
-All fixture charges are final, with no additional taxes, discounts or fees. If additional
-adjustments, conflicting totals/currencies or unclear amounts occur, list ambiguities.
+When a row shows quantity, unit rate and extended amount, extract only the printed
+extension once per operation, not quantity, unit rate or repeated subtotal as extra items.
+The validator supports final line charges without additional taxes, discounts or fees.
+If adjustments, conflicting totals/currencies or unclear amounts occur, list ambiguities.
 Return monetary values as plain decimal strings with a dot and at most two fractional digits,
 only when their printed meaning is unambiguous. Never silently round or resolve ambiguous
 separators or signs; return null and explain the ambiguity. Never calculate or repair totals.

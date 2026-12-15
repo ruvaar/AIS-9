@@ -35,10 +35,13 @@ async def check_mcp(claim):
     ):
         async with ClientSession(read, write) as session:
             await session.initialize()
-            tools = (await session.list_tools()).tools
-            assert {tool.name for tool in tools} == {"get_policy_details", "search_policy_terms", "get_estimate_text"}
-            assert all(tool.annotations.readOnlyHint and not tool.annotations.destructiveHint for tool in tools)
-            assert all(tool.outputSchema for tool in tools)
+            tools = {tool.name: tool for tool in (await session.list_tools()).tools}
+            required = {"get_policy_details", "search_policy_terms"}
+            assert required <= tools.keys(), f"Missing Intake MCP tools: {required - tools.keys()}"
+            for name in sorted(required):
+                tool = tools[name]
+                assert tool.annotations and tool.annotations.readOnlyHint and not tool.annotations.destructiveHint
+                assert tool.outputSchema
 
             result = await session.call_tool("get_policy_details", {"policy_id": claim["policy_id"]})
             assert not result.isError, "MCP backend policy lookup failed"
@@ -58,7 +61,7 @@ async def check_mcp(claim):
                 assert match.text == original["text"], "MCP returned terms that differ from the supplied PDF"
             expected = {f"Article {number}" for number in claim["expected"]["relevant_articles"]}
             assert expected.issubset({match.article for match in terms.matches}), "Expected PDF articles not retrieved"
-    print("PASS: live backend policy, MCP tool boundary and exact PDF clause retrieval")
+    print("PASS: live backend policy, Intake MCP tools and exact PDF clause retrieval")
 
 
 def check_intake(claim, articles):

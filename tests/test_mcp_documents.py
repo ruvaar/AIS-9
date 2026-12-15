@@ -1,5 +1,6 @@
 import asyncio
 from io import BytesIO
+import json
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -153,3 +154,30 @@ def test_invalid_mcp_input_fails_before_backend(monkeypatch, arguments):
     with pytest.raises(ToolError):
         asyncio.run(server.mcp.call_tool("get_estimate_text", arguments))
     lookup.assert_not_called()
+
+
+def test_document_metadata_tool_uses_get_and_returns_persisted_hash(backend):
+    install, calls = backend
+    metadata = {
+        "claim_id": "C001", "document_id": "DOC", "original_filename": "estimate.pdf",
+        "storage_key": "upload-test.pdf", "content_type": "application/pdf",
+        "sha256_hash": "a" * 64, "page_count": None, "created_at": "2026-12-15T00:00:00Z",
+    }
+    with install(content=json.dumps(metadata).encode(), content_type="application/json"):
+        _, structured = asyncio.run(server.mcp.call_tool(
+            "get_claim_document_meta", {"claim_id": "C001", "document_id": "DOC"}
+        ))
+    assert structured == metadata
+    request, = calls
+    assert request.method == "GET"
+    assert request.url.path == "/documents/C001/meta"
+    assert dict(request.url.params) == {"document_id": "DOC"}
+
+
+def test_document_metadata_tool_propagates_not_found(backend):
+    install, _ = backend
+    with install(status=404):
+        with pytest.raises(ToolError, match="Document not found for this claim"):
+            asyncio.run(server.mcp.call_tool(
+                "get_claim_document_meta", {"claim_id": "C002", "document_id": "DOC"}
+            ))
