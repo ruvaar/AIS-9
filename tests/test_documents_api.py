@@ -44,7 +44,7 @@ def test_stored_documents_return_original_pdf(api, document_id):
     assert response.content == (DOCUMENTS / entry["storage_key"]).read_bytes()
     assert response.headers["content-disposition"] == "attachment; filename*=utf-8''customer%20estimate.pdf"
     query, parameters = connection.execute.call_args.args
-    assert "FROM documents.documents WHERE document_id = %s AND claim_id = %s" in query
+    assert "FROM documents.repair_estimates WHERE document_id = %s AND claim_id = %s" in query
     assert parameters == (document_id, entry["claim_id"])
 
 

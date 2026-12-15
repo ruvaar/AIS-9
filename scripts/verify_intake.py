@@ -36,7 +36,7 @@ async def check_mcp(claim):
         async with ClientSession(read, write) as session:
             await session.initialize()
             tools = (await session.list_tools()).tools
-            assert {tool.name for tool in tools} == {"get_policy_details", "search_policy_terms", "get_repair_estimate"}
+            assert {tool.name for tool in tools} == {"get_policy_details", "search_policy_terms", "get_estimate_text"}
             assert all(tool.annotations.readOnlyHint and not tool.annotations.destructiveHint for tool in tools)
             assert all(tool.outputSchema for tool in tools)
 

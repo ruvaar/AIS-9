@@ -3,7 +3,20 @@
 BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS documents;
-CREATE TABLE IF NOT EXISTS documents.documents (
+-- Upgrade existing volumes in place: rows, keys, timestamps and grants are retained.
+-- Refuse an ambiguous two-table state instead of ignoring or overwriting metadata.
+DO $$
+BEGIN
+    IF to_regclass('documents.documents') IS NOT NULL THEN
+        IF to_regclass('documents.repair_estimates') IS NOT NULL THEN
+            RAISE EXCEPTION 'Both documents.documents and documents.repair_estimates exist; reconcile metadata before initialization';
+        END IF;
+        ALTER TABLE documents.documents RENAME TO repair_estimates;
+    END IF;
+END
+$$;
+
+CREATE TABLE IF NOT EXISTS documents.repair_estimates (
     document_id TEXT PRIMARY KEY,
     claim_id TEXT NOT NULL,
     original_filename TEXT NOT NULL,
@@ -14,7 +27,7 @@ CREATE TABLE IF NOT EXISTS documents.documents (
 
 -- storage_key is assigned by the system, independently of original_filename.
 -- No foreign key: the Claims table is not implemented yet.
-INSERT INTO documents.documents
+INSERT INTO documents.repair_estimates
     (document_id, claim_id, original_filename, storage_key, content_type, created_at)
 VALUES
     ('RE-C001-VALID', 'C001', 'Atlas estimate.pdf', 'RE-C001-VALID.pdf', 'application/pdf', '2026-11-21T12:00:00Z'),

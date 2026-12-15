@@ -18,7 +18,7 @@ from mcp.client.streamable_http import streamable_http_client
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from dotenv import load_dotenv
-from mcp_server.schemas import RepairEstimateResult
+from mcp_server.schemas import EstimateTextResult
 
 
 async def verify(claim_id, document_id, expected_error):
@@ -29,17 +29,17 @@ async def verify(claim_id, document_id, expected_error):
     ):
         async with ClientSession(read, write) as session:
             await session.initialize()
-            response = await session.call_tool("get_repair_estimate", {
+            response = await session.call_tool("get_estimate_text", {
                 "claim_id": claim_id, "document_id": document_id,
             })
             assert not response.isError, response.content
-            result = RepairEstimateResult.model_validate(response.structuredContent)
+            result = EstimateTextResult.model_validate(response.structuredContent)
             print(result.model_dump_json(indent=2))
             assert result.claim_id == claim_id and result.document_id == document_id
             assert result.error == expected_error, f"Unexpected tool result: {result.error}"
             if expected_error is None:
                 assert result.page_count > 0 and result.text.strip()
-            print("PASS: live get_repair_estimate MCP call")
+            print("PASS: live get_estimate_text MCP call")
 
 
 if __name__ == "__main__":

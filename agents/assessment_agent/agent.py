@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from agents.config import get_llm
 from agents.assessment_agent.schemas import AssessmentResult, AssessmentState, ExtractedEstimate
-from mcp_server.schemas import RepairEstimateResult
+from mcp_server.schemas import EstimateTextResult
 
 
 SYSTEM_RULES = """Extract only repair estimate facts explicitly printed in document_text.
@@ -51,12 +51,12 @@ async def fetch_document(state: AssessmentState) -> dict:
         ):
             async with ClientSession(read, write) as session:
                 await session.initialize()
-                response = await session.call_tool("get_repair_estimate", {
+                response = await session.call_tool("get_estimate_text", {
                     "claim_id": state["claim_id"], "document_id": state["document_id"],
                 })
                 if response.isError:
                     return failure("document_tool_failed", technical=True)
-                document = RepairEstimateResult.model_validate(response.structuredContent)
+                document = EstimateTextResult.model_validate(response.structuredContent)
                 if (document.claim_id, document.document_id) != (state["claim_id"], state["document_id"]):
                     return failure("document_identity_mismatch", technical=True)
                 if document.error:
@@ -97,7 +97,7 @@ def money(value: str | None) -> Decimal | None:
     return Decimal(value)
 
 
-def finalize_result(state: AssessmentState) -> dict:
+def validate_result(state: AssessmentState) -> dict:
     estimate = state.get("estimate")
     extracted = estimate.model_dump() if estimate else dict(
         workshop_name=None, estimate_number=None, currency=None, line_items=[],
@@ -158,11 +158,11 @@ def finalize_result(state: AssessmentState) -> dict:
 builder = StateGraph(AssessmentState)
 builder.add_node("fetch_document", fetch_document)
 builder.add_node("extract_estimate", extract_estimate)
-builder.add_node("finalize_result", finalize_result)
+builder.add_node("validate_result", validate_result)
 builder.add_edge(START, "fetch_document")
 builder.add_edge("fetch_document", "extract_estimate")
-builder.add_edge("extract_estimate", "finalize_result")
-builder.add_edge("finalize_result", END)
+builder.add_edge("extract_estimate", "validate_result")
+builder.add_edge("validate_result", END)
 assessment_graph = builder.compile()
 
 
@@ -172,4 +172,4 @@ def run_assessment_agent(claim_id: str, document_id: str) -> dict:
         output = asyncio.run(assessment_graph.ainvoke(state))
         return output["result"].model_dump(mode="json")
     except Exception:
-        return finalize_result(state | failure("assessment_execution_failed", technical=True))["result"].model_dump(mode="json")
+        return validate_result(state | failure("assessment_execution_failed", technical=True))["result"].model_dump(mode="json")

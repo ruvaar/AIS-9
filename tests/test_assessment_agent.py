@@ -15,6 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = json.loads((ROOT / "tests/fixtures/repair_estimate_expected.json").read_text(encoding="utf-8"))
 
 
+def test_graph_uses_shared_contract_node_names():
+    assert set(agent.assessment_graph.nodes) == {"__start__", "fetch_document", "extract_estimate", "validate_result"}
+
+
 @pytest.fixture
 def context(monkeypatch):
     values = {"document": {"claim_id": "C001", "document_id": "RE-C001-VALID", "page_count": 1,
@@ -78,7 +82,7 @@ def test_fixture_assessments(context, document_id):
     assert result["validation_passed"] == oracle["document_valid"]
     assert result["assessment_needs_review"] == oracle["needs_human_review"]
     assert result["total_eur"] == (oracle["calculated_total_eur"] if oracle["document_valid"] else None)
-    assert context["calls"] == [("get_repair_estimate", {"claim_id": oracle["claim_id"], "document_id": document_id})]
+    assert context["calls"] == [("get_estimate_text", {"claim_id": oracle["claim_id"], "document_id": document_id})]
     context["model"].with_structured_output.assert_called_once_with(ExtractedEstimate)
 
 

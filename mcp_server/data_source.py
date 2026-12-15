@@ -11,7 +11,7 @@ from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
 from agents.config import get_embeddings
-from mcp_server.schemas import RepairEstimateResult
+from mcp_server.schemas import EstimateTextResult
 
 
 POLICY_TERMS_PDF = Path(__file__).resolve().parents[1] / "data" / "insurance_terms.pdf"
@@ -67,10 +67,10 @@ def fetch_policy(policy_id: str) -> dict | None:
     return response.json()
 
 
-def fetch_repair_estimate(claim_id: str, document_id: str) -> RepairEstimateResult:
+def fetch_estimate_text(claim_id: str, document_id: str) -> EstimateTextResult:
     if not claim_id.strip() or not document_id.strip():
         raise ValueError("Provide nonblank claim_id and document_id.")
-    result = RepairEstimateResult(claim_id=claim_id, document_id=document_id)
+    result = EstimateTextResult(claim_id=claim_id, document_id=document_id)
     base_url = os.getenv("BACKEND_BASE_URL", "http://localhost:8001").rstrip("/")
     try:
         response = httpx.get(

@@ -26,7 +26,7 @@ def get_document_content(
     """Return a stored PDF only when its metadata belongs to the supplied claim."""
     document = connection.execute(
         "SELECT original_filename, storage_key, content_type "
-        "FROM documents.documents WHERE document_id = %s AND claim_id = %s",
+        "FROM documents.repair_estimates WHERE document_id = %s AND claim_id = %s",
         (document_id, claim_id),
     ).fetchone()
     if document is None:

@@ -9,7 +9,7 @@ from mcp_server import server
 
 def test_mcp_tool_schemas_and_read_only_boundaries():
     tools = {tool.name: tool for tool in asyncio.run(server.mcp.list_tools())}
-    assert set(tools) == {"get_policy_details", "search_policy_terms", "get_repair_estimate"}
+    assert set(tools) == {"get_policy_details", "search_policy_terms", "get_estimate_text"}
     assert all(tool.annotations.readOnlyHint for tool in tools.values())
     assert all(not tool.annotations.destructiveHint for tool in tools.values())
     assert all(tool.annotations.idempotentHint for tool in tools.values())
@@ -17,7 +17,7 @@ def test_mcp_tool_schemas_and_read_only_boundaries():
     assert tools["get_policy_details"].inputSchema["required"] == ["policy_id"]
     assert tools["search_policy_terms"].inputSchema["required"] == ["query"]
     assert tools["search_policy_terms"].inputSchema["properties"]["top_k"]["minimum"] == 1
-    assert tools["get_repair_estimate"].inputSchema["required"] == ["claim_id", "document_id"]
+    assert tools["get_estimate_text"].inputSchema["required"] == ["claim_id", "document_id"]
 
 
 def test_mcp_dispatches_only_the_requested_policy_id(monkeypatch):
@@ -30,7 +30,7 @@ def test_mcp_dispatches_only_the_requested_policy_id(monkeypatch):
     lookup.assert_called_once_with("POL001")
 
 
-@pytest.mark.parametrize("name", ["execute_payment", "create_claim", "send_notification"])
+@pytest.mark.parametrize("name", ["execute_payment", "create_claim", "send_notification", "get_repair_estimate"])
 def test_unexposed_write_tools_are_rejected(name):
     with pytest.raises(ToolError, match="Unknown tool"):
         asyncio.run(server.mcp.call_tool(name, {"claim_id": "C001", "amount": 5000}))

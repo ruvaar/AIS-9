@@ -9,7 +9,7 @@ from mcp.server.fastmcp.exceptions import ToolError
 from pypdf import PdfReader, PdfWriter
 
 from mcp_server import data_source, server
-from mcp_server.schemas import RepairEstimateResult
+from mcp_server.schemas import EstimateTextResult
 
 DOCUMENTS = Path(__file__).resolve().parents[1] / "data/repair_estimates"
 
@@ -41,9 +41,9 @@ def test_extracts_each_synthetic_estimate_through_mcp(backend, path):
     claim_id = path.stem.split("-")[1]
     with install(content=path.read_bytes()):
         _, structured = asyncio.run(server.mcp.call_tool(
-            "get_repair_estimate", {"claim_id": claim_id, "document_id": path.stem}
+            "get_estimate_text", {"claim_id": claim_id, "document_id": path.stem}
         ))
-    result = RepairEstimateResult.model_validate(structured)
+    result = EstimateTextResult.model_validate(structured)
     assert result.claim_id == claim_id and result.document_id == path.stem
     assert result.page_count == 1 and result.error is None and not result.retryable
     assert result.text == PdfReader(path).pages[0].extract_text().strip()
@@ -64,7 +64,7 @@ def test_extracts_each_synthetic_estimate_through_mcp(backend, path):
 def test_backend_statuses_are_explicit(backend, status, error, retryable):
     install, _ = backend
     with install(status, content=b"private backend details"):
-        result = data_source.fetch_repair_estimate("C001", "DOC")
+        result = data_source.fetch_estimate_text("C001", "DOC")
     assert result.error == error and result.retryable == retryable
     assert result.page_count == 0 and result.text == ""
     assert "private" not in result.model_dump_json()
@@ -74,7 +74,7 @@ def test_backend_statuses_are_explicit(backend, status, error, retryable):
 def test_network_failures_are_retryable(backend, failure):
     install, _ = backend
     with install(error=failure):
-        result = data_source.fetch_repair_estimate("C001", "DOC")
+        result = data_source.fetch_estimate_text("C001", "DOC")
     assert result.error == "BACKEND_UNAVAILABLE" and result.retryable
 
 
@@ -86,7 +86,7 @@ def test_network_failures_are_retryable(backend, failure):
 def test_invalid_content_is_not_an_infrastructure_error(backend, content, content_type, error):
     install, _ = backend
     with install(content=content, content_type=content_type):
-        result = data_source.fetch_repair_estimate("C001", "DOC")
+        result = data_source.fetch_estimate_text("C001", "DOC")
     assert result.error == error and not result.retryable
     assert result.text == ""
 
@@ -101,7 +101,7 @@ def test_empty_and_encrypted_pdfs(backend, encrypted):
     writer.write(content)
     install, _ = backend
     with install(content=content.getvalue()):
-        result = data_source.fetch_repair_estimate("C001", "DOC")
+        result = data_source.fetch_estimate_text("C001", "DOC")
     assert result.error == ("UNREADABLE_PDF" if encrypted else "EMPTY_TEXT")
     assert result.page_count == (0 if encrypted else 1)
     assert not result.retryable and not result.text
@@ -115,7 +115,7 @@ def test_preserves_page_order_and_count(backend):
     writer.write(content)
     install, _ = backend
     with install(content=content.getvalue(), content_type="application/pdf; charset=binary"):
-        result = data_source.fetch_repair_estimate("C001", "DOC")
+        result = data_source.fetch_estimate_text("C001", "DOC")
     assert result.page_count == 2 and result.error is None
     assert result.text.index("Atlas Panel Works") < result.text.index("Birch Motor Care")
 
@@ -128,7 +128,7 @@ def test_partially_readable_document_does_not_return_incomplete_financial_text(b
     writer.write(content)
     install, _ = backend
     with install(content=content.getvalue()):
-        result = data_source.fetch_repair_estimate("C001", "DOC")
+        result = data_source.fetch_estimate_text("C001", "DOC")
     assert result.error == "EMPTY_TEXT" and result.page_count == 2
     assert result.text == "" and not result.retryable
 
@@ -136,7 +136,7 @@ def test_partially_readable_document_does_not_return_incomplete_financial_text(b
 def test_identifiers_are_encoded_and_forwarded_not_locally_validated(backend):
     install, calls = backend
     with install(status=404):
-        result = data_source.fetch_repair_estimate("another claim & value", "doc/?#")
+        result = data_source.fetch_estimate_text("another claim & value", "doc/?#")
     assert result.error == "DOCUMENT_UNAVAILABLE"
     assert calls[0].url.raw_path.startswith(b"/documents/doc%2F%3F%23/content?")
     assert calls[0].url.params["claim_id"] == "another claim & value"
@@ -149,7 +149,7 @@ def test_identifiers_are_encoded_and_forwarded_not_locally_validated(backend):
 ])
 def test_invalid_mcp_input_fails_before_backend(monkeypatch, arguments):
     lookup = Mock()
-    monkeypatch.setattr(server, "fetch_repair_estimate", lookup)
+    monkeypatch.setattr(server, "fetch_estimate_text", lookup)
     with pytest.raises(ToolError):
-        asyncio.run(server.mcp.call_tool("get_repair_estimate", arguments))
+        asyncio.run(server.mcp.call_tool("get_estimate_text", arguments))
     lookup.assert_not_called()
