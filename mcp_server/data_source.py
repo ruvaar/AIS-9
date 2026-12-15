@@ -82,3 +82,39 @@ def search_terms(query: str, coverage_type: str | None = None, top_k: int = 4) -
     for clause, vector in zip(clauses, vectors, strict=True):
         matches.append({**clause, "score": _cosine(query_vector, vector)})
     return sorted(matches, key=lambda match: match["score"], reverse=True)[:top_k]
+
+def fetch_claim_history(policy_id: str) -> dict:
+    base_url = os.getenv(
+        "BACKEND_BASE_URL",
+        "http://localhost:8001"
+    ).rstrip("/")
+
+    response = httpx.get(
+        f"{base_url}/claims/history/{quote(policy_id, safe='')}",
+        timeout=10,
+    )
+
+    response.raise_for_status()
+    return response.json()
+
+
+def fetch_duplicate_estimate(
+    claim_id: str,
+    estimate_hash: str,
+) -> dict:
+    base_url = os.getenv(
+        "BACKEND_BASE_URL",
+        "http://localhost:8001"
+    ).rstrip("/")
+
+    response = httpx.get(
+        f"{base_url}/claims/duplicate-check",
+        params={
+            "estimate_hash": estimate_hash,
+            "exclude_claim_id": claim_id,
+        },
+        timeout=10,
+    )
+
+    response.raise_for_status()
+    return response.json()
