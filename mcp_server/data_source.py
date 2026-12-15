@@ -82,7 +82,7 @@ def fetch_repair_estimate(claim_id: str, document_id: str) -> RepairEstimateResu
     # Backend owns claim association; its 404 covers missing, mismatched and unavailable files.
     if response.status_code == 404:
         return result.model_copy(update={"error": "DOCUMENT_UNAVAILABLE"})
-    if response.status_code == 429 or response.status_code >= 500:
+    if response.status_code in (408, 429) or response.status_code >= 500:
         return result.model_copy(update={"error": "BACKEND_UNAVAILABLE", "retryable": True})
     if response.status_code != 200:
         return result.model_copy(update={"error": "BACKEND_ERROR"})
@@ -93,10 +93,12 @@ def fetch_repair_estimate(claim_id: str, document_id: str) -> RepairEstimateResu
         if reader.is_encrypted:
             return result.model_copy(update={"error": "UNREADABLE_PDF"})
         page_count = len(reader.pages)
-        text = "\n\n".join(page.extract_text() or "" for page in reader.pages).strip()
+        pages = [(page.extract_text() or "").strip() for page in reader.pages]
+        text = "\n\n".join(pages)
     except (PyPdfError, ValueError, OSError, NotImplementedError):
         return result.model_copy(update={"error": "UNREADABLE_PDF"})
-    if not text:
+    # Do not silently assess partial text when a page may contain scanned financial data.
+    if not pages or any(not page for page in pages):
         return result.model_copy(update={"page_count": page_count, "error": "EMPTY_TEXT"})
     return result.model_copy(update={"page_count": page_count, "text": text})
 

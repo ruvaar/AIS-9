@@ -1,4 +1,4 @@
-"""Opt-in integration test against the seeded PostgreSQL database; no writes."""
+"""Opt-in PostgreSQL checks; preservation-test writes are always rolled back."""
 
 from contextlib import contextmanager
 from io import BytesIO
@@ -14,6 +14,28 @@ from backend.db import get_connection
 from backend.main import app
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.skipif(
+    os.getenv("RUN_DOCUMENTS_DB_TESTS") != "1",
+    reason="Set RUN_DOCUMENTS_DB_TESTS=1 with the seeded PostgreSQL database running",
+)
+def test_reinitialization_preserves_existing_metadata_and_policies():
+    # Replace only the script's transaction boundary so the test can roll back ALL changes.
+    sql = (ROOT / "db/init/03_documents.sql").read_text(encoding="utf-8")
+    statements = "\n".join(line for line in sql.splitlines() if line.strip() not in ("BEGIN;", "COMMIT;"))
+    with contextmanager(get_connection)() as connection:
+        with connection.transaction(force_rollback=True):
+            connection.execute(
+                "UPDATE documents.documents SET original_filename = %s WHERE document_id = %s",
+                ("Existing customer filename.pdf", "RE-C001-VALID"),
+            )
+            before = connection.execute("SELECT * FROM documents.documents ORDER BY document_id").fetchall()
+            policies = connection.execute("SELECT * FROM policy.policies ORDER BY policy_id").fetchall()
+            for _ in range(2):
+                connection.execute(statements)
+                assert connection.execute("SELECT * FROM documents.documents ORDER BY document_id").fetchall() == before
+                assert connection.execute("SELECT * FROM policy.policies ORDER BY policy_id").fetchall() == policies
 
 
 @pytest.mark.skipif(

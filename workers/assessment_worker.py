@@ -31,6 +31,12 @@ async def main():
             # Even non-retryable technical faults must not complete as business results;
             # the finite BPMN retry budget eventually creates an incident for repair.
             raise RuntimeError(f"Assessment technical failure: {result.assessment_error}")
+        if result.validation_passed and (
+            result.assessment_needs_review or result.validation_errors or result.assessment_error
+            or result.assessment_failure_type or result.total_eur is None
+            or not (result.total_eur == result.declared_total_eur == result.calculated_total_eur)
+        ):
+            raise ValueError("Inconsistent assessment success result")
         if not result.validation_passed:
             result.total_eur = None
             result.assessment_needs_review = True

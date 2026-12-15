@@ -130,6 +130,9 @@ def finalize_result(state: AssessmentState) -> dict:
     if declared is None:
         errors.append("missing_declared_total" if estimate.declared_total is None else "invalid_declared_total")
     calculated = sum(amounts, Decimal("0")) if amounts and all(a is not None for a in amounts) else None
+    if calculated is not None and calculated > Decimal("999999999999.99"):
+        errors.append("calculated_total_out_of_range")
+        calculated = None
     if calculated is not None and declared is not None and calculated != declared:
         errors.append("declared_total_mismatch")
     for applies, reason in (

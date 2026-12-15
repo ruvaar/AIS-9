@@ -58,6 +58,7 @@ def test_extracts_each_synthetic_estimate_through_mcp(backend, path):
     (400, "BACKEND_ERROR", False), (401, "BACKEND_ERROR", False),
     (403, "BACKEND_ERROR", False), (422, "BACKEND_ERROR", False),
     (302, "BACKEND_ERROR", False), (429, "BACKEND_UNAVAILABLE", True),
+    (408, "BACKEND_UNAVAILABLE", True),
     (500, "BACKEND_UNAVAILABLE", True), (503, "BACKEND_UNAVAILABLE", True),
 ])
 def test_backend_statuses_are_explicit(backend, status, error, retryable):
@@ -117,6 +118,19 @@ def test_preserves_page_order_and_count(backend):
         result = data_source.fetch_repair_estimate("C001", "DOC")
     assert result.page_count == 2 and result.error is None
     assert result.text.index("Atlas Panel Works") < result.text.index("Birch Motor Care")
+
+
+def test_partially_readable_document_does_not_return_incomplete_financial_text(backend):
+    writer = PdfWriter()
+    writer.append(PdfReader(DOCUMENTS / "RE-C001-VALID.pdf"))
+    writer.add_blank_page(width=100, height=100)
+    content = BytesIO()
+    writer.write(content)
+    install, _ = backend
+    with install(content=content.getvalue()):
+        result = data_source.fetch_repair_estimate("C001", "DOC")
+    assert result.error == "EMPTY_TEXT" and result.page_count == 2
+    assert result.text == "" and not result.retryable
 
 
 def test_identifiers_are_encoded_and_forwarded_not_locally_validated(backend):

@@ -133,6 +133,20 @@ def test_unexpected_agent_exception_fails_job(task, monkeypatch):
     adapter.fail_job.assert_awaited_once()
 
 
+@pytest.mark.parametrize("change", [
+    {"total_eur": float("nan")}, {"total_eur": -1}, {"total_eur": None},
+    {"assessment_needs_review": True}, {"validation_errors": ["missing_total"]},
+    {"calculated_total_eur": 900}, {"assessment_failure_type": "document"},
+])
+def test_inconsistent_success_never_completes_job(task, payload, monkeypatch, change):
+    monkeypatch.setattr(assessment_worker, "run_assessment_agent", Mock(return_value=payload | change))
+    adapter = AsyncMock()
+    job = make_job()
+    asyncio.run(task.job_handler(job, JobController(job, adapter)))
+    adapter.complete_job.assert_not_awaited()
+    adapter.fail_job.assert_awaited_once()
+
+
 def test_isolated_bpmn_matches_worker_and_main_job_type():
     ns = {"b": "http://www.omg.org/spec/BPMN/20100524/MODEL", "z": "http://camunda.org/schema/zeebe/1.0",
           "di": "http://www.omg.org/spec/BPMN/20100524/DI"}

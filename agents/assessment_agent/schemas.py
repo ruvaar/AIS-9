@@ -22,9 +22,9 @@ class ExtractedEstimate(BaseModel):
 class AssessmentResult(ExtractedEstimate):
     claim_id: str
     document_id: str
-    declared_total_eur: float | None = None
-    calculated_total_eur: float | None = None
-    total_eur: float | None = None
+    declared_total_eur: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    calculated_total_eur: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    total_eur: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     validation_passed: bool = False
     validation_errors: list[str] = Field(default_factory=list)
     assessment_needs_review: bool = True
