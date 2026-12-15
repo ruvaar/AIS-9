@@ -1,3 +1,4 @@
 # Keep PDF bytes intact for cross-reference offsets and estimate hashes.
 data/estimates/** binary
+data/challenge_estimates/** binary
 data/insurance_terms.pdf binary

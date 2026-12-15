@@ -1,0 +1,11 @@
+claim_id,session_order,evaluator,session_date,active_time_seconds,manual_steps,manual_policy_valid,manual_covered,manual_articles,manual_repair_total_eur,manual_fraud_indicators,manual_document_issues,manual_decision,manual_follow_up_question,mistakes,mistake_details,notes
+C031,3,,,,,,,,,,,,,,,
+C032,8,,,,,,,,,,,,,,,
+C036,6,,,,,,,,,,,,,,,
+C037,1,,,,,,,,,,,,,,,
+C038,5,,,,,,,,,,,,,,,
+C039,10,,,,,,,,,,,,,,,
+C040,2,,,,,,,,,,,,,,,
+C041,9,,,,,,,,,,,,,,,
+C042,7,,,,,,,,,,,,,,,
+C043,4,,,,,,,,,,,,,,,
