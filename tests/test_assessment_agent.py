@@ -22,7 +22,8 @@ def test_graph_uses_shared_contract_node_names():
 @pytest.fixture
 def context(monkeypatch):
     values = {"document": {"claim_id": "C001", "document_id": "RE-C001-VALID", "page_count": 1,
-                           "text": "Synthetic repair estimate", "error": None, "retryable": False},
+                           "text": "Synthetic repair estimate", "error": None, "retryable": False,
+                           "found": True, "readable": True, "extraction_method": "digital"},
               "calls": [], "isError": False}
 
     class Session:
@@ -153,6 +154,9 @@ def test_untrusted_document_is_only_in_human_json_context(context):
     ("DOCUMENT_UNAVAILABLE", False, "document"), ("EMPTY_TEXT", False, "document"),
     ("UNREADABLE_PDF", False, "document"), ("INVALID_CONTENT_TYPE", False, "document"),
     ("BACKEND_UNAVAILABLE", True, "technical"), ("BACKEND_ERROR", False, "technical"),
+    ("OCR_UNAVAILABLE", True, "technical"), ("EXTRACTION_TIMEOUT", True, "technical"),
+    ("OCR_FAILED", True, "technical"), ("ENCRYPTED_PDF", False, "document"),
+    ("PDF_LIMIT_EXCEEDED", False, "document"),
 ])
 def test_document_and_technical_failures_are_distinct(context, error, retryable, failure_type):
     context["document"].update(error=error, retryable=retryable)
@@ -178,6 +182,14 @@ def test_invalid_input_skips_clients(context):
     assert run(" ")["assessment_error"] == "invalid_assessment_input"
     assert context["calls"] == []
     context["get_llm"].assert_not_called()
+
+
+@pytest.mark.parametrize("method", ["digital", "ocr", "mixed"])
+def test_method_is_backend_provenance_not_model_confidence(context, method):
+    context["document"]["extraction_method"] = method
+    result = run()
+    assert result["extraction_method"] == method
+    assert result["assessment_confidence"] == 0.97 and "ocr_confidence" not in result
 
 
 def test_transport_failure_is_retryable(context, monkeypatch):

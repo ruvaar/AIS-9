@@ -28,7 +28,8 @@ CREATE TABLE IF NOT EXISTS documents.repair_estimates (
 ALTER TABLE documents.repair_estimates
     ADD COLUMN IF NOT EXISTS sha256_hash TEXT,
     ADD COLUMN IF NOT EXISTS extracted_text TEXT,
-    ADD COLUMN IF NOT EXISTS page_count INTEGER;
+    ADD COLUMN IF NOT EXISTS page_count INTEGER,
+    ADD COLUMN IF NOT EXISTS extraction_method TEXT;
 
 -- storage_key is assigned by the system, independently of original_filename.
 -- No foreign key: the Claims table is not implemented yet.

@@ -11,3 +11,5 @@ pyzeebe==4.7.0
 httpx==0.29.0
 pypdf==7.2.0
 python-multipart==0.0.34
+PyMuPDF==1.28.2
+pytesseract==0.3.13

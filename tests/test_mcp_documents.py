@@ -6,9 +6,13 @@ from unittest.mock import Mock
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
 from mcp.server.fastmcp.exceptions import ToolError
 from pypdf import PdfReader, PdfWriter
 
+from backend.db import get_connection
+from backend.documents import extraction, router
+from backend.main import app
 from mcp_server import data_source, server
 from mcp_server.schemas import EstimateTextResult
 
@@ -16,17 +20,29 @@ DOCUMENTS = Path(__file__).resolve().parents[1] / "data/repair_estimates"
 
 
 @pytest.fixture
-def backend(monkeypatch):
+def backend(monkeypatch, tmp_path):
     # No filesystem lookup, embeddings or model calls should occur inside the tool.
     monkeypatch.setattr(data_source, "get_embeddings", Mock(side_effect=AssertionError("No embeddings")))
     monkeypatch.setenv("BACKEND_BASE_URL", "http://backend.test/")
     calls = []
+    connection = Mock()
+    connection.execute.return_value.fetchone.return_value = {"storage_key": "estimate.pdf"}
+    monkeypatch.setitem(app.dependency_overrides, get_connection, lambda: connection)
+    monkeypatch.setenv("DOCUMENT_STORAGE_DIR", str(tmp_path))
+    # Keep PDF scenarios end-to-end through the real FastAPI route. No external
+    # Tesseract required for the blank-page cases.
+    monkeypatch.setattr(router, "extract_pdf", extraction._extract_pages)
+    monkeypatch.setattr(extraction, "_ocr_page", lambda content, index: "")
 
     def install(status=200, content=b"", content_type="application/pdf", error=None):
         def handler(request):
             calls.append(request)
             if error:
                 raise error("private backend details", request=request)
+            if status == 200 and content_type.startswith("application/pdf"):
+                (tmp_path / "estimate.pdf").write_bytes(content)
+                with TestClient(app) as api:
+                    return api.get(request.url.raw_path.decode())
             return httpx.Response(status, content=content, headers={"content-type": content_type})
 
         client = httpx.Client(transport=httpx.MockTransport(handler))
@@ -46,12 +62,13 @@ def test_extracts_each_synthetic_estimate_through_mcp(backend, path):
         ))
     result = EstimateTextResult.model_validate(structured)
     assert result.claim_id == claim_id and result.document_id == path.stem
+    assert result.found and result.readable and result.extraction_method == "digital"
     assert result.page_count == 1 and result.error is None and not result.retryable
     assert result.text == PdfReader(path).pages[0].extract_text().strip()
     assert "SYNTHETIC DOCUMENT" in result.text
     assert len(calls) == 1
-    assert calls[0].url.path == f"/documents/{path.stem}/content"
-    assert calls[0].url.params["claim_id"] == claim_id
+    assert calls[0].url.path == f"/documents/{claim_id}/text"
+    assert calls[0].url.params["document_id"] == path.stem
 
 
 @pytest.mark.parametrize("status,error,retryable", [
@@ -79,10 +96,21 @@ def test_network_failures_are_retryable(backend, failure):
     assert result.error == "BACKEND_UNAVAILABLE" and result.retryable
 
 
+@pytest.mark.parametrize("error", ["OCR_FAILED", "OCR_UNAVAILABLE", "EXTRACTION_TIMEOUT"])
+def test_ocr_infrastructure_error_remains_technical(backend, error):
+    install, _ = backend
+    payload = {"found": True, "readable": False, "claim_id": "C001", "document_id": "DOC",
+               "page_count": 2, "text": "", "error": error, "extraction_method": None}
+    with install(status=503, content=json.dumps(payload).encode(), content_type="application/json"):
+        result = data_source.fetch_estimate_text("C001", "DOC")
+    assert result.error == error and result.retryable
+    assert result.found and not result.readable and result.page_count == 2 and not result.text
+
+
 @pytest.mark.parametrize("content,content_type,error", [
     (b"not a PDF", "application/pdf", "UNREADABLE_PDF"),
     (b"", "application/pdf", "UNREADABLE_PDF"),
-    (b"<html>not a PDF</html>", "text/html", "INVALID_CONTENT_TYPE"),
+    (b"<html>not a PDF</html>", "text/html", "BACKEND_ERROR"),
 ])
 def test_invalid_content_is_not_an_infrastructure_error(backend, content, content_type, error):
     install, _ = backend
@@ -103,7 +131,7 @@ def test_empty_and_encrypted_pdfs(backend, encrypted):
     install, _ = backend
     with install(content=content.getvalue()):
         result = data_source.fetch_estimate_text("C001", "DOC")
-    assert result.error == ("UNREADABLE_PDF" if encrypted else "EMPTY_TEXT")
+    assert result.error == ("ENCRYPTED_PDF" if encrypted else "EMPTY_TEXT")
     assert result.page_count == (0 if encrypted else 1)
     assert not result.retryable and not result.text
 
@@ -139,8 +167,8 @@ def test_identifiers_are_encoded_and_forwarded_not_locally_validated(backend):
     with install(status=404):
         result = data_source.fetch_estimate_text("another claim & value", "doc/?#")
     assert result.error == "DOCUMENT_UNAVAILABLE"
-    assert calls[0].url.raw_path.startswith(b"/documents/doc%2F%3F%23/content?")
-    assert calls[0].url.params["claim_id"] == "another claim & value"
+    assert calls[0].url.raw_path.startswith(b"/documents/another%20claim%20%26%20value/text?")
+    assert calls[0].url.params["document_id"] == "doc/?#"
 
 
 @pytest.mark.parametrize("arguments", [

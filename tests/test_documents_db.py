@@ -120,7 +120,8 @@ def test_seeded_documents_through_real_database(monkeypatch):
             assert row["content_type"] == "application/pdf"
             assert row["created_at"] is not None
             assert row["sha256_hash"] == sha256((storage / row["storage_key"]).read_bytes()).hexdigest()
-            assert row["extracted_text"] is None and row["page_count"] is None
+            if row["extracted_text"] is not None:
+                assert document_id in row["extracted_text"] and row["page_count"] == 1
             response = client.get(
                 f"/documents/{document_id}/content", params={"claim_id": row["claim_id"]}
             )
@@ -161,11 +162,15 @@ def test_duplicate_uploads_keep_separate_rows_and_equal_hashes(monkeypatch, tmp_
                     ids.append(result["document_id"])
                     response = client.get(f"/documents/{claim_id}/meta", params={"document_id": ids[-1]})
                     assert response.status_code == 200 and response.json()["sha256_hash"] == digest
-                    assert response.json()["page_count"] is None
+                    assert response.json()["page_count"] == 1
                 assert ids[0] != ids[1]
                 assert {file.name for file in tmp_path.iterdir()} == {f"{doc_id}.pdf" for doc_id in ids}
                 rows = connection.execute(
-                    "SELECT sha256_hash, extracted_text, page_count FROM documents.repair_estimates "
+                    "SELECT sha256_hash, extracted_text, page_count, extraction_method FROM documents.repair_estimates "
                     "WHERE document_id = ANY(%s)", (ids,),
                 ).fetchall()
-                assert rows == [{"sha256_hash": digest, "extracted_text": None, "page_count": None}] * 2
+                assert len(rows) == 2
+                for row in rows:
+                    assert row["sha256_hash"] == digest and row["page_count"] == 1
+                    assert row["extraction_method"] == "digital"
+                    assert row["extracted_text"] == PdfReader(BytesIO(payload)).pages[0].extract_text().strip()

@@ -154,7 +154,7 @@ def test_upload_stores_original_bytes_and_supports_content_and_metadata(api, mon
     assert stored.name == f"{document_id}.pdf"
     assert stored.read_bytes() == payload
     assert connection.execute.call_args.args[1] == (
-        document_id, "C001", original_filename, stored.name, "application/pdf", digest,
+        document_id, "C001", original_filename, stored.name, "application/pdf", digest, None, None, None,
     )
     connection.transaction.return_value.__exit__.assert_called_once_with(None, None, None)
 

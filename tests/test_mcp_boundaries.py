@@ -68,7 +68,8 @@ def test_agent_verifier_ignores_unrelated_mcp_tools(monkeypatch, verifier):
         return PolicyTermsSearchResult(matches=[clause])
 
     def get_estimate_text(claim_id: str, document_id: str) -> EstimateTextResult:
-        return EstimateTextResult(claim_id=claim_id, document_id=document_id, page_count=1, text="Estimate")
+        return EstimateTextResult(claim_id=claim_id, document_id=document_id, page_count=1, text="Estimate",
+                                  found=True, readable=True, extraction_method="digital")
 
     def unrelated_tool() -> str:
         pytest.fail("Agent verifier must not call the unrelated tool")

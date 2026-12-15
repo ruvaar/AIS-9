@@ -2,16 +2,15 @@ import math
 import os
 import re
 from functools import lru_cache
-from io import BytesIO
 from pathlib import Path
 from urllib.parse import quote
 
 import httpx
 from pypdf import PdfReader
-from pypdf.errors import PyPdfError
+from pydantic import ValidationError
 
 from agents.config import get_embeddings
-from backend.documents.schemas import DocumentMetadata
+from backend.documents.schemas import DocumentMetadata, DocumentText
 from mcp_server.schemas import EstimateTextResult
 
 
@@ -86,37 +85,44 @@ def fetch_claim_document_meta(claim_id: str, document_id: str) -> DocumentMetada
 def fetch_estimate_text(claim_id: str, document_id: str) -> EstimateTextResult:
     if not claim_id.strip() or not document_id.strip():
         raise ValueError("Provide nonblank claim_id and document_id.")
-    result = EstimateTextResult(claim_id=claim_id, document_id=document_id)
+
+    def failure(error: str, retryable: bool = False) -> EstimateTextResult:
+        return EstimateTextResult(claim_id=claim_id, document_id=document_id, found=False,
+                                  readable=False, error=error, retryable=retryable)
+
     base_url = os.getenv("BACKEND_BASE_URL", "http://localhost:8001").rstrip("/")
     try:
         response = httpx.get(
-            f"{base_url}/documents/{quote(document_id, safe='')}/content",
-            params={"claim_id": claim_id}, timeout=10,
+            f"{base_url}/documents/{quote(claim_id, safe='')}/text",
+            params={"document_id": document_id}, timeout=25,
         )
     except httpx.RequestError:
-        return result.model_copy(update={"error": "BACKEND_UNAVAILABLE", "retryable": True})
-    # Backend owns claim association; its 404 covers missing, mismatched and unavailable files.
+        return failure("BACKEND_UNAVAILABLE", retryable=True)
     if response.status_code == 404:
-        return result.model_copy(update={"error": "DOCUMENT_UNAVAILABLE"})
-    if response.status_code in (408, 429) or response.status_code >= 500:
-        return result.model_copy(update={"error": "BACKEND_UNAVAILABLE", "retryable": True})
-    if response.status_code != 200:
-        return result.model_copy(update={"error": "BACKEND_ERROR"})
-    if response.headers.get("content-type", "").split(";")[0].strip().lower() != "application/pdf":
-        return result.model_copy(update={"error": "INVALID_CONTENT_TYPE"})
+        return failure("DOCUMENT_UNAVAILABLE")
+    unavailable = response.status_code in (408, 429) or response.status_code >= 500
+    if response.status_code != 200 and not unavailable:
+        return failure("BACKEND_ERROR")
     try:
-        reader = PdfReader(BytesIO(response.content), strict=True)
-        if reader.is_encrypted:
-            return result.model_copy(update={"error": "UNREADABLE_PDF"})
-        page_count = len(reader.pages)
-        pages = [(page.extract_text() or "").strip() for page in reader.pages]
-        text = "\n\n".join(pages)
-    except (PyPdfError, ValueError, OSError, NotImplementedError):
-        return result.model_copy(update={"error": "UNREADABLE_PDF"})
-    # Do not silently assess partial text when a page may contain scanned financial data.
-    if not pages or any(not page for page in pages):
-        return result.model_copy(update={"page_count": page_count, "error": "EMPTY_TEXT"})
-    return result.model_copy(update={"page_count": page_count, "text": text})
+        document = DocumentText.model_validate_json(response.content)
+    except ValidationError:
+        if unavailable:
+            return failure("BACKEND_UNAVAILABLE", retryable=True)
+        return failure("BACKEND_ERROR")
+    if (document.claim_id, document.document_id) != (claim_id, document_id):
+        return failure("BACKEND_ERROR")
+    if unavailable and document.error not in ("OCR_UNAVAILABLE", "OCR_FAILED", "EXTRACTION_TIMEOUT"):
+        return failure("BACKEND_UNAVAILABLE", retryable=True)
+    if not document.found:
+        return failure("DOCUMENT_UNAVAILABLE")
+    if not document.readable or document.error:
+        return EstimateTextResult(
+            claim_id=claim_id, document_id=document_id, found=True, readable=False,
+            page_count=document.page_count, error=document.error or "UNREADABLE_PDF", retryable=unavailable,
+        )
+    if not document.text.strip() or document.page_count < 1 or not document.extraction_method:
+        return failure("BACKEND_ERROR")
+    return EstimateTextResult(**document.model_dump())
 
 
 def _cosine(left: list[float], right: list[float]) -> float:

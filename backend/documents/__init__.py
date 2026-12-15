@@ -1,1 +1,1 @@
-"""Read-only document content backed by PostgreSQL metadata and filesystem storage."""
+"""Repair estimate storage, extraction and read-only retrieval."""

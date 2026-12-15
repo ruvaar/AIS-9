@@ -60,11 +60,11 @@ async def fetch_document(state: AssessmentState) -> dict:
                 if (document.claim_id, document.document_id) != (state["claim_id"], state["document_id"]):
                     return failure("document_identity_mismatch", technical=True)
                 if document.error:
-                    technical = document.error in ("BACKEND_UNAVAILABLE", "BACKEND_ERROR")
+                    technical = document.retryable or document.error in ("BACKEND_UNAVAILABLE", "BACKEND_ERROR")
                     return failure(document.error, technical, technical and document.retryable)
-                if not document.text.strip() or document.page_count < 1:
+                if not document.found or not document.readable or not document.text.strip() or document.page_count < 1:
                     return failure("empty_document")
-                return {"document_text": document.text}
+                return {"document_text": document.text, "extraction_method": document.extraction_method}
     except ValidationError:
         return failure("invalid_document_tool_response", technical=True)
     except Exception:
@@ -104,7 +104,8 @@ def validate_result(state: AssessmentState) -> dict:
         declared_total=None, assessment_confidence=0.0, ambiguities=[], missing_information=[],
     )
     result = AssessmentResult(claim_id=state.get("claim_id", ""),
-                              document_id=state.get("document_id", ""), **extracted)
+                              document_id=state.get("document_id", ""),
+                              extraction_method=state.get("extraction_method"), **extracted)
     if state.get("assessment_error"):
         result.assessment_error = state["assessment_error"]
         result.assessment_failure_type = state["assessment_failure_type"]

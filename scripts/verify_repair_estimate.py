@@ -38,7 +38,8 @@ async def verify(claim_id, document_id, expected_error):
             assert result.claim_id == claim_id and result.document_id == document_id
             assert result.error == expected_error, f"Unexpected tool result: {result.error}"
             if expected_error is None:
-                assert result.page_count > 0 and result.text.strip()
+                assert result.found and result.readable and result.page_count > 0 and result.text.strip()
+                assert result.extraction_method in ("digital", "ocr", "mixed")
             print("PASS: live get_estimate_text MCP call")
 
 

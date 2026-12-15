@@ -2,6 +2,8 @@ from typing import Literal, TypedDict
 
 from pydantic import BaseModel, Field
 
+from backend.documents.schemas import ExtractionMethod
+
 
 class RepairLineItem(BaseModel):
     description: str | None
@@ -22,6 +24,7 @@ class ExtractedEstimate(BaseModel):
 class AssessmentResult(ExtractedEstimate):
     claim_id: str
     document_id: str
+    extraction_method: ExtractionMethod | None = None
     declared_total_eur: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     calculated_total_eur: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     total_eur: float | None = Field(default=None, ge=0, allow_inf_nan=False)
@@ -37,6 +40,7 @@ class AssessmentState(TypedDict, total=False):
     claim_id: str
     document_id: str
     document_text: str
+    extraction_method: ExtractionMethod
     estimate: ExtractedEstimate
     assessment_had_retry: bool
     assessment_error: str
