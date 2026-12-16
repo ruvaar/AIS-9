@@ -111,6 +111,22 @@ python -s scripts/verify_workers.py   # also Camunda and policy/intake workers
 python -s scripts/verify_decision.py  # after DMN deployment
 ```
 
+## Evaluation data
+
+`data/eval_dataset_30.json` contains 30 synthetic claims with expected results;
+the estimate PDFs in `data/estimates/` are generated from it with
+`python -s scripts/generate_estimates.py`. See
+[docs/evaluation_dataset.md](docs/evaluation_dataset.md). The manual AS-IS
+baseline procedure is in [docs/as_is_baseline.md](docs/as_is_baseline.md).
+
+A separate 15-case challenge set (C031–C045) tests harder, more realistic
+claims. Its inputs (`data/eval_dataset_challenge_15.json`) and answer key
+(`data/eval_dataset_challenge_15_answer_key.json`) are kept in separate files;
+the PDFs in `data/challenge_estimates/` come from
+`python -s scripts/generate_challenge_estimates.py`. See
+[docs/challenge_dataset.md](docs/challenge_dataset.md) and, for the second
+manual session, [docs/as_is_challenge_session.md](docs/as_is_challenge_session.md).
+
 ## Status
 
 Policy, document and claim APIs and the three agents are implemented.

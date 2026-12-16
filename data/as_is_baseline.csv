@@ -1,0 +1,11 @@
+claim_id,category,session_order,evaluator,session_date,active_time_seconds,manual_steps,manual_policy_valid,manual_covered,manual_articles,manual_repair_total_eur,manual_fraud_indicators,manual_decision,mistakes,mistake_details,notes
+C001,STP_NORMAL,4,,,,,,,,,,,,,
+C004,STP_NORMAL,10,,,,,,,,,,,,,
+C005,HIGH_VALUE,3,,,,,,,,,,,,,
+C006,EXCLUSION_OR_EXPIRED,9,,,,,,,,,,,,,
+C007,EXCLUSION_OR_EXPIRED,6,,,,,,,,,,,,,
+C010,FRAUD_RISK,8,,,,,,,,,,,,,
+C012,STP_NORMAL,1,,,,,,,,,,,,,
+C015,STP_NORMAL,7,,,,,,,,,,,,,
+C023,FRAUD_RISK,5,,,,,,,,,,,,,
+C027,INVALID_PDF,2,,,,,,,,,,,,,
