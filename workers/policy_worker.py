@@ -1,16 +1,14 @@
 import asyncio
+import os
 
 import httpx
 from pyzeebe import ZeebeWorker, create_insecure_channel
 
 
-BACKEND_URL = "http://localhost:8001"
-ZEEBE_ADDRESS = "localhost:26500"
-
-
 async def main():
+    backend_url = os.getenv("BACKEND_URL", "http://localhost:8001").rstrip("/")
     channel = create_insecure_channel(
-        grpc_address=ZEEBE_ADDRESS
+        grpc_address=os.getenv("ZEEBE_ADDRESS", "localhost:26500")
     )
 
     worker = ZeebeWorker(channel)
@@ -25,7 +23,7 @@ async def main():
 
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.post(
-                f"{BACKEND_URL}/policies/{policy_id}/validate",
+                f"{backend_url}/policies/{policy_id}/validate",
                 json={"incident_date": incident_date}
             )
 

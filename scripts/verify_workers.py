@@ -77,7 +77,8 @@ async def verify(address):
             expected = claim["expected"]
             assert result.get("error") is None, result
             assert result["covered"] is expected["covered"], result
-            assert result["needs_human_review"] is bool(result["review_reasons"]), result
+            needs_review = result["intake_needs_review"]
+            assert needs_review is bool(result["review_reasons"]), result
             assert 0 <= result["confidence"] <= 1, result
             citations = {f"Article {number}" for number in expected["relevant_articles"]}
             assert citations.issubset(set(result["cited_articles"])), result
@@ -85,11 +86,12 @@ async def verify(address):
 
             decision = await client.evaluate_decision(
                 decision_key=None, decision_id="claim-decision", variables={
-                    **result, "total_eur": claim.get("repair_estimate_eur", 1000), "risk_level": "LOW",
+                    **result, "needs_human_review": needs_review,
+                    "total_eur": claim.get("repair_estimate_eur", 1000), "risk_level": "LOW",
                 },
             )
             expected_decision = (
-                "ESCALATE_ADJUSTER" if result["needs_human_review"] or result["confidence"] < 0.85
+                "ESCALATE_ADJUSTER" if needs_review or result["confidence"] < 0.85
                 else "AUTO_APPROVE" if result["covered"] else "AUTO_REJECT"
             )
             assert not decision.failure_message, decision.failure_message

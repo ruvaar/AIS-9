@@ -9,7 +9,7 @@ import pytest
 
 from agents.intake_agent import agent
 from agents.intake_agent.schemas import IntakeDecision
-from workers import intake_worker
+from workers import intake_worker, policy_worker
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,23 +81,53 @@ def test_intake_worker_preserves_review_flag_after_model_retry(monkeypatch, inci
     assert payload["needs_human_review"] is True
     tasks = {}
 
-    def register(task_type):
+    def register(task_type, timeout_ms):
+        assert timeout_ms == 120_000
+
         def decorator(callback):
             tasks[task_type] = callback
             return callback
         return decorator
 
     worker = SimpleNamespace(task=register, work=AsyncMock())
-    run_agent = Mock(return_value=payload)
-    monkeypatch.setattr(intake_worker, "create_insecure_channel", lambda **kwargs: object())
+    run_agent = Mock(return_value=payload.copy())
+    channel = Mock()
+    monkeypatch.setenv("ZEEBE_ADDRESS", "zeebe:26500")
+    monkeypatch.setattr(intake_worker, "create_insecure_channel", channel)
     monkeypatch.setattr(intake_worker, "ZeebeWorker", lambda channel: worker)
     monkeypatch.setattr(intake_worker, "run_intake_agent", run_agent)
     asyncio.run(intake_worker.main())
+    channel.assert_called_once_with(grpc_address="zeebe:26500")
     variables = {"incident_date": incident_date} if incident_date else {}
     result = asyncio.run(tasks["intake-agent"]("C002", "POL002", "Parking accident on 2026-11-20.", **variables))
     run_agent.assert_called_once_with(
         "C002", "POL002", "Parking accident on 2026-11-20.", incident_date=incident_date,
     )
+    payload["intake_needs_review"] = payload.pop("needs_human_review")
     assert result == payload
-    assert result["needs_human_review"] is True and result["confidence"] == 0.99
-    assert result["review_reasons"] == ["llm_retry"]
+
+
+def test_policy_worker_uses_configured_urls(monkeypatch):
+    tasks = []
+    worker = Mock(work=AsyncMock())
+    worker.task.return_value = tasks.append
+    channel = Mock()
+    response = Mock()
+    response.json.return_value = {"policy_active": True, "reason": "valid", "exists": True}
+    client = AsyncMock()
+    client.__aenter__.return_value = client
+    client.post.return_value = response
+    monkeypatch.setenv("BACKEND_URL", "http://backend:9001/")
+    monkeypatch.setenv("ZEEBE_ADDRESS", "zeebe:26501")
+    monkeypatch.setattr(policy_worker, "ZeebeWorker", Mock(return_value=worker))
+    monkeypatch.setattr(policy_worker, "create_insecure_channel", channel)
+    monkeypatch.setattr(policy_worker.httpx, "AsyncClient", Mock(return_value=client))
+
+    asyncio.run(policy_worker.main())
+    result = asyncio.run(tasks[0]("POL001", "2026-11-20"))
+
+    channel.assert_called_once_with(grpc_address="zeebe:26501")
+    client.post.assert_awaited_once_with(
+        "http://backend:9001/policies/POL001/validate", json={"incident_date": "2026-11-20"},
+    )
+    assert result == {"policy_active": True, "policy_reason": "valid", "policy_exists": True}

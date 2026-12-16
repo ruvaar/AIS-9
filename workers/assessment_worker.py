@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 from pyzeebe import ZeebeWorker, create_insecure_channel
 
@@ -6,17 +7,12 @@ from agents.assessment_agent.agent import run_assessment_agent
 from agents.assessment_agent.schemas import AssessmentResult
 
 
-ZEEBE_ADDRESS = "localhost:26500"
-# Allow MCP retrieval, three 30-second LLM attempts, and connection/cleanup overhead.
-ASSESSMENT_TIMEOUT_MS = 300_000
-
-
 async def main():
-    channel = create_insecure_channel(grpc_address=ZEEBE_ADDRESS)
+    channel = create_insecure_channel(grpc_address=os.getenv("ZEEBE_ADDRESS", "localhost:26500"))
     worker = ZeebeWorker(channel)
 
     @worker.task(
-        task_type="assessment-agent", timeout_ms=ASSESSMENT_TIMEOUT_MS,
+        task_type="assessment-agent", timeout_ms=120_000,
         max_jobs_to_activate=1, max_running_jobs=1,
     )
     async def assessment_agent(claim_id: str, document_id: str) -> dict:

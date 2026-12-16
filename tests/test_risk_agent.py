@@ -16,6 +16,7 @@ from mcp_server.schemas import (
     ClaimHistoryResult,
     DuplicateCheckResult,
 )
+from workers import risk_worker
 
 
 # --------------------------------------------------
@@ -649,3 +650,25 @@ def test_complete_risk_agent_graph(mock_mcp, mock_llm):
     assert result["error"] is None
     assert mock_mcp.call_tool.await_count == 2
     assert mock_llm.ainvoke.await_count == 1
+
+
+def test_risk_worker_uses_its_own_review_variable_and_lease(monkeypatch):
+    tasks = []
+    worker = Mock(work=AsyncMock())
+    worker.task.return_value = tasks.append
+    channel = Mock()
+    monkeypatch.setenv("ZEEBE_ADDRESS", "zeebe:26500")
+    monkeypatch.setattr(risk_worker, "ZeebeWorker", Mock(return_value=worker))
+    monkeypatch.setattr(risk_worker, "create_insecure_channel", channel)
+    monkeypatch.setattr(risk_worker, "run_risk_agent", Mock(return_value={
+        "risk_level": "MED", "flags": [], "rationale": "Review required",
+        "needs_human_review": True, "error": None,
+    }))
+
+    asyncio.run(risk_worker.main())
+    result = asyncio.run(tasks[0]("C999", "POL001"))
+
+    channel.assert_called_once_with(grpc_address="zeebe:26500")
+    worker.task.assert_called_once_with(task_type="risk-agent", timeout_ms=120_000)
+    assert result["risk_needs_review"] is True
+    assert "needs_human_review" not in result
