@@ -3,15 +3,20 @@ from decimal import Decimal
 import json
 import os
 import re
+from time import perf_counter
 
 import httpx
+from langchain_core.callbacks import BaseCallbackHandler
+from langchain_core.outputs import LLMResult
 from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from openai import APIConnectionError, APIStatusError
 from pydantic import ValidationError
 
 from agents.config import get_llm
+from agents.logging_utils import log_agent_run
 from agents.assessment_agent.schemas import AssessmentResult, AssessmentState, ExtractedEstimate
 from mcp_server.schemas import EstimateTextResult
 
@@ -47,7 +52,32 @@ def failure(error, technical=False, retryable=False):
             "assessment_retryable": retryable}
 
 
-async def fetch_document(state: AssessmentState) -> dict:
+class AssessmentMetrics(BaseCallbackHandler):
+    def __init__(self):
+        self.tool_calls = 0
+        self.input_tokens: int | None = None
+        self.output_tokens: int | None = None
+
+    def on_llm_end(self, response: LLMResult, **kwargs) -> None:
+        # Prefer provider counts when available: ChatOpenAI may default a missing
+        # prompt or completion count to zero in its normalized usage metadata.
+        provider_usage = (response.llm_output or {}).get("token_usage") or {}
+        if provider_usage:
+            counts = provider_usage.get("prompt_tokens"), provider_usage.get("completion_tokens")
+        else:
+            if not response.generations or not response.generations[0]:
+                return
+            message = getattr(response.generations[0][0], "message", None)
+            usage = getattr(message, "usage_metadata", None) or {}
+            counts = usage.get("input_tokens"), usage.get("output_tokens")
+        input_count, output_count = counts
+        if type(input_count) is int and input_count >= 0:
+            self.input_tokens = (self.input_tokens or 0) + input_count
+        if type(output_count) is int and output_count >= 0:
+            self.output_tokens = (self.output_tokens or 0) + output_count
+
+
+async def fetch_document(state: AssessmentState, runtime: Runtime[AssessmentMetrics]) -> dict:
     if not all(isinstance(state.get(key), str) and state[key].strip()
                for key in ("claim_id", "document_id")):
         return failure("invalid_assessment_input")
@@ -59,6 +89,7 @@ async def fetch_document(state: AssessmentState) -> dict:
         ):
             async with ClientSession(read, write) as session:
                 await session.initialize()
+                runtime.context.tool_calls += 1
                 response = await session.call_tool("get_estimate_text", {
                     "claim_id": state["claim_id"], "document_id": state["document_id"],
                 })
@@ -79,16 +110,19 @@ async def fetch_document(state: AssessmentState) -> dict:
         return failure("mcp_document_failed", technical=True, retryable=True)
 
 
-def extract_estimate(state: AssessmentState) -> dict:
+def extract_estimate(state: AssessmentState, runtime: Runtime[AssessmentMetrics]) -> dict:
     if state.get("assessment_error"):
         return {}
     context = json.dumps({key: state[key] for key in ("claim_id", "document_id", "document_text")})
+    # Send the JSON schema, then validate locally so the model callback receives
+    # usage even if the response fails structured parsing.
+    output_schema = ExtractedEstimate.model_json_schema()
     retryable = False
     for attempt in range(3):
         try:
-            estimate = get_llm().with_structured_output(ExtractedEstimate).invoke([
+            estimate = get_llm().with_structured_output(output_schema, strict=True).invoke([
                 ("system", SYSTEM_RULES), ("human", context),
-            ])
+            ], config={"callbacks": [runtime.context]})
             return {"estimate": ExtractedEstimate.model_validate(estimate),
                     "assessment_had_retry": attempt > 0}
         except Exception as exc:
@@ -177,7 +211,7 @@ def validate_result(state: AssessmentState) -> dict:
     return {"result": result}
 
 
-builder = StateGraph(AssessmentState)
+builder = StateGraph(AssessmentState, context_schema=AssessmentMetrics)
 builder.add_node("fetch_document", fetch_document)
 builder.add_node("extract_estimate", extract_estimate)
 builder.add_node("validate_result", validate_result)
@@ -189,9 +223,23 @@ assessment_graph = builder.compile()
 
 
 def run_assessment_agent(claim_id: str, document_id: str) -> dict:
+    started = perf_counter()
+    metrics = AssessmentMetrics()
     state: AssessmentState = {"claim_id": claim_id, "document_id": document_id}
     try:
-        output = asyncio.run(assessment_graph.ainvoke(state))
-        return output["result"].model_dump(mode="json")
+        output = asyncio.run(assessment_graph.ainvoke(state, context=metrics))
+        result = output["result"]
     except Exception:
-        return validate_result(state | failure("assessment_execution_failed", technical=True))["result"].model_dump(mode="json")
+        result = validate_result(state | failure("assessment_execution_failed", technical=True))["result"]
+    log_agent_run(
+        claim_id=claim_id,
+        agent_name="assessment",
+        tool_calls=metrics.tool_calls,
+        duration_ms=round((perf_counter() - started) * 1000, 3),
+        input_tokens=metrics.input_tokens,
+        output_tokens=metrics.output_tokens,
+        outcome=f"{result.assessment_failure_type}_failure" if result.assessment_failure_type else "success",
+        assessment_error=result.assessment_error,
+        extraction_method=result.extraction_method,
+    )
+    return result.model_dump(mode="json")

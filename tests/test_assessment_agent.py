@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from datetime import datetime
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -6,13 +7,22 @@ from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
+from langchain_openai import ChatOpenAI
 from pypdf import PdfReader
 
+from agents import logging_utils
 from agents.assessment_agent import agent
 from agents.assessment_agent.schemas import AssessmentResult, ExtractedEstimate
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = json.loads((ROOT / "tests/fixtures/repair_estimate_expected.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(autouse=True)
+def metrics_path(tmp_path, monkeypatch):
+    path = tmp_path / "logs" / "agent_runs.jsonl"
+    monkeypatch.setattr(logging_utils, "AGENT_RUNS_PATH", path)
+    return path
 
 
 def test_graph_uses_shared_contract_node_names():
@@ -85,7 +95,7 @@ def test_fixture_assessments(context, document_id):
     assert result["assessment_needs_review"] == oracle["needs_human_review"]
     assert result["total_eur"] == (oracle["calculated_total_eur"] if oracle["document_valid"] else None)
     assert context["calls"] == [("get_estimate_text", {"claim_id": oracle["claim_id"], "document_id": document_id})]
-    context["model"].with_structured_output.assert_called_once_with(ExtractedEstimate)
+    context["model"].with_structured_output.assert_called_once_with(ExtractedEstimate.model_json_schema(), strict=True)
 
 
 @pytest.mark.parametrize("change,reason", [
@@ -301,3 +311,78 @@ def test_graph_failure_remains_technical(context, monkeypatch):
     result = run()
     assert result["assessment_error"] == "assessment_execution_failed"
     assert result["assessment_failure_type"] == "technical"
+
+
+def test_metrics_append_one_record_per_run(context, metrics_path, monkeypatch):
+    clock = iter([100.0, 100.125, 101.0, 101.025, 102.0, 102.250])
+    monkeypatch.setattr(agent, "perf_counter", clock.__next__)
+    context["document"]["text"] = "PRIVATE_WORKSHOP_AND_BANK_DETAILS"
+    assert run()["validation_passed"]
+    context["document"].update(error="UNREADABLE_PDF", readable=False)
+    run()
+    monkeypatch.setattr(agent, "streamable_http_client", Mock(side_effect=ConnectionError("PRIVATE_API_KEY")))
+    run()
+
+    content = metrics_path.read_text(encoding="utf-8")
+    success, document, technical = map(json.loads, content.splitlines())
+    assert success == {
+        "timestamp": success["timestamp"], "claim_id": "C001", "agent_name": "assessment",
+        "tool_calls": 1, "duration_ms": 125.0, "input_tokens": None, "output_tokens": None,
+        "outcome": "success", "assessment_error": None, "extraction_method": "digital",
+    }
+    assert datetime.fromisoformat(success["timestamp"]).utcoffset().total_seconds() == 0
+    assert document["outcome"] == "document_failure" and document["assessment_error"] == "UNREADABLE_PDF"
+    assert document["tool_calls"] == 1 and document["input_tokens"] is None
+    assert technical["outcome"] == "technical_failure" and technical["assessment_error"] == "mcp_document_failed"
+    assert technical["tool_calls"] == 0 and technical["output_tokens"] is None
+    assert all(secret not in content for secret in ("PRIVATE_WORKSHOP_AND_BANK_DETAILS", "PRIVATE_API_KEY", "Bumper repair"))
+
+
+def test_metrics_sum_reported_usage_before_parsing_across_retries(context, metrics_path, monkeypatch):
+    parsed = context["invoke"].return_value
+    calls = iter([
+        ("not JSON", {"prompt_tokens": 30, "completion_tokens": 4, "total_tokens": 34}),
+        ("not JSON", {"prompt_tokens": 20, "total_tokens": 20}),
+        (json.dumps(parsed), None),
+    ])
+
+    def model_response(request):
+        body = json.loads(request.content)
+        arguments, usage = next(calls)
+        assert body["response_format"]["type"] == "json_schema"
+        message = {"role": "assistant", "content": arguments}
+        return httpx.Response(200, json={
+            "model": "gemini-test",
+            "choices": [{"index": 0, "message": message, "finish_reason": "stop"}],
+            "usage": usage,
+        })
+
+    with httpx.Client(transport=httpx.MockTransport(model_response)) as client:
+        model = ChatOpenAI(model="gemini-test", api_key="local-test-key", base_url="http://model.test",
+                           http_client=client, max_retries=0)
+        monkeypatch.setattr(agent, "get_llm", lambda: model)
+        result = run()
+    assert result["validation_errors"] == ["assessment_llm_retry"]
+    entry, = map(json.loads, metrics_path.read_text(encoding="utf-8").splitlines())
+    assert (entry["input_tokens"], entry["output_tokens"], entry["tool_calls"]) == (50, 4, 1)
+    assert entry["outcome"] == "document_failure"
+
+
+def test_metrics_count_mcp_invocation_even_when_call_fails(context, metrics_path, monkeypatch):
+    failed_session = AsyncMock()
+    failed_session.call_tool.side_effect = ConnectionError("MCP connection lost")
+
+    @asynccontextmanager
+    async def session(*args):
+        yield failed_session
+
+    monkeypatch.setattr(agent, "ClientSession", session)
+    assert run()["assessment_error"] == "mcp_document_failed"
+    failed_session.call_tool.assert_awaited_once()
+    entry, = map(json.loads, metrics_path.read_text(encoding="utf-8").splitlines())
+    assert entry["tool_calls"] == 1 and entry["outcome"] == "technical_failure"
+
+
+def test_unwritable_metrics_log_does_not_change_assessment(context, metrics_path):
+    metrics_path.parent.write_text("not a directory", encoding="utf-8")
+    assert run()["validation_passed"]
