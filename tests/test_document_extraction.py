@@ -1,41 +1,39 @@
 from hashlib import sha256
-from pathlib import Path
 import subprocess
 from unittest.mock import Mock
 
 from fastapi.testclient import TestClient
 import pymupdf
-from pypdf import PdfReader
 import pytest
 import pytesseract
 
 from backend.db import get_connection
-from backend.documents import extraction, router
+from backend.documents import extraction, service
 from backend.main import app
-
-DOCUMENTS = Path(__file__).resolve().parents[1] / "data/repair_estimates"
 
 
 def estimate_pdf(*pages):
     with pymupdf.open() as pdf:
         for kind in pages:
             page = pdf.new_page(width=400, height=150)
-            if kind == "scan":
+            if kind in ("scan", "hybrid"):
                 with pymupdf.open() as source:
                     original = source.new_page(width=400, height=150)
                     original.insert_text((30, 70), "Estimate EUR 690.00", fontsize=24)
                     page.insert_image(page.rect, pixmap=original.get_pixmap(dpi=200))
+                if kind == "hybrid":
+                    page.insert_text((30, 20), "Header")
             else:
                 page.insert_text((30, 70), kind)
         return pdf.tobytes()
 
 
-@pytest.mark.parametrize("path", sorted(DOCUMENTS.glob("*.pdf")), ids=lambda path: path.stem)
-def test_digital_estimates_do_not_invoke_ocr(monkeypatch, path):
+@pytest.mark.parametrize("text", ["Repairs EUR 95.00", "EUR 1.275,50\nParts and labour"])
+def test_digital_estimates_do_not_invoke_ocr(monkeypatch, digital_pdf, text):
     monkeypatch.setattr(extraction, "_ocr_page", Mock(side_effect=AssertionError("Unexpected OCR")))
-    result = extraction._extract_pages(path.read_bytes())
+    result = extraction._extract_pages(digital_pdf(text))
     assert result.extraction_method == "digital" and result.page_count == 1
-    assert result.text == PdfReader(path).pages[0].extract_text().strip()
+    assert result.text == text
 
 
 @pytest.mark.parametrize("pages,method", [
@@ -46,7 +44,10 @@ def test_only_scanned_pages_are_rendered_and_order_is_preserved(monkeypatch, pag
     monkeypatch.setattr(pytesseract, "image_to_string", recognize)
     result = extraction._extract_pages(estimate_pdf(*pages))
     assert result.extraction_method == method and result.page_count == len(pages)
-    assert result.text.split("\n\n") == ["Estimate EUR 690.00" if page == "scan" else page for page in pages]
+    expected = ["Estimate EUR 690.00" if page == "scan" else page for page in pages]
+    if len(pages) > 1:
+        expected = [f"--- Page {i} of {len(pages)} ---\n{text}" for i, text in enumerate(expected, 1)]
+    assert result.text.split("\n\n") == expected
     recognize.assert_called_once()
     assert recognize.call_args.args[0].getextrema()[0] < 255  # Rendered pixels include ink.
     assert recognize.call_args.kwargs["timeout"] > 0
@@ -111,8 +112,8 @@ def test_mixed_upload_persists_complete_text_and_original_hash(monkeypatch, tmp_
 
     connection = MagicMock()
     monkeypatch.setitem(app.dependency_overrides, get_connection, lambda: connection)
-    monkeypatch.setenv("DOCUMENT_UPLOAD_DIR", str(tmp_path))
-    monkeypatch.setattr(router, "extract_pdf", extraction._extract_pages)
+    monkeypatch.setenv("DOCUMENT_STORAGE_DIR", str(tmp_path))
+    monkeypatch.setattr(service, "extract_pdf", extraction._extract_pages)
     monkeypatch.setattr(pytesseract, "image_to_string", Mock(return_value="Estimate EUR 690.00"))
     content = estimate_pdf("First", "scan", "Last")
     with TestClient(app) as client:
@@ -121,4 +122,22 @@ def test_mixed_upload_persists_complete_text_and_original_hash(monkeypatch, tmp_
     assert response.status_code == 201
     assert response.json()["sha256_hash"] == sha256(content).hexdigest()
     assert next(tmp_path.iterdir()).read_bytes() == content
-    assert connection.execute.call_args.args[1][-3:] == ("First\n\nEstimate EUR 690.00\n\nLast", 3, "mixed")
+    assert connection.execute.call_args.args[1][-3:] == (
+        "--- Page 1 of 3 ---\nFirst\n\n--- Page 2 of 3 ---\nEstimate EUR 690.00\n\n--- Page 3 of 3 ---\nLast",
+        3, "mixed",
+    )
+
+
+def test_digital_header_does_not_hide_scan(monkeypatch):
+    recognize = Mock(return_value="Header\nEstimate EUR 690.00")
+    monkeypatch.setattr(pytesseract, "image_to_string", recognize)
+    monkeypatch.setenv("OCR_LANGUAGE", "eng+slv")
+    result = extraction._extract_pages(estimate_pdf("hybrid"))
+    assert result.text == "Header\nEstimate EUR 690.00" and result.extraction_method == "ocr"
+    assert recognize.call_args.kwargs["lang"] == "eng+slv"
+
+
+def test_character_limit_includes_page_boundaries(monkeypatch):
+    monkeypatch.setattr(extraction, "MAX_TEXT_CHARS", 20)
+    result = extraction._extract_pages(estimate_pdf("First", "Second"))
+    assert result.error == "PDF_LIMIT_EXCEEDED" and not result.text

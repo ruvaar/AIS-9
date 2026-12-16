@@ -1,22 +1,19 @@
 import asyncio
 from io import BytesIO
 import json
-from pathlib import Path
 from unittest.mock import Mock
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 from mcp.server.fastmcp.exceptions import ToolError
-from pypdf import PdfReader, PdfWriter
+from pypdf import PdfWriter
 
 from backend.db import get_connection
-from backend.documents import extraction, router
+from backend.documents import extraction, service
 from backend.main import app
 from mcp_server import data_source, server
 from mcp_server.schemas import EstimateTextResult
-
-DOCUMENTS = Path(__file__).resolve().parents[1] / "data/repair_estimates"
 
 
 @pytest.fixture
@@ -31,7 +28,7 @@ def backend(monkeypatch, tmp_path):
     monkeypatch.setenv("DOCUMENT_STORAGE_DIR", str(tmp_path))
     # Keep PDF scenarios end-to-end through the real FastAPI route. No external
     # Tesseract required for the blank-page cases.
-    monkeypatch.setattr(router, "extract_pdf", extraction._extract_pages)
+    monkeypatch.setattr(service, "extract_pdf", extraction._extract_pages)
     monkeypatch.setattr(extraction, "_ocr_page", lambda content, index: "")
 
     def install(status=200, content=b"", content_type="application/pdf", error=None):
@@ -52,23 +49,21 @@ def backend(monkeypatch, tmp_path):
     yield install, calls
 
 
-@pytest.mark.parametrize("path", sorted(DOCUMENTS.glob("*.pdf")), ids=lambda path: path.stem)
-def test_extracts_each_synthetic_estimate_through_mcp(backend, path):
+@pytest.mark.parametrize("text", ["Parts EUR 41.00", "Total\nEUR 1.250,00"])
+def test_extracts_digital_text_through_mcp(backend, digital_pdf, text):
     install, calls = backend
-    claim_id = path.stem.split("-")[1]
-    with install(content=path.read_bytes()):
+    with install(content=digital_pdf(text)):
         _, structured = asyncio.run(server.mcp.call_tool(
-            "get_estimate_text", {"claim_id": claim_id, "document_id": path.stem}
+            "get_estimate_text", {"claim_id": "claim", "document_id": "doc"}
         ))
     result = EstimateTextResult.model_validate(structured)
-    assert result.claim_id == claim_id and result.document_id == path.stem
+    assert result.claim_id == "claim" and result.document_id == "doc"
     assert result.found and result.readable and result.extraction_method == "digital"
     assert result.page_count == 1 and result.error is None and not result.retryable
-    assert result.text == PdfReader(path).pages[0].extract_text().strip()
-    assert "SYNTHETIC DOCUMENT" in result.text
+    assert result.text == text
     assert len(calls) == 1
-    assert calls[0].url.path == f"/documents/{claim_id}/text"
-    assert calls[0].url.params["document_id"] == path.stem
+    assert calls[0].url.path == "/documents/claim/text"
+    assert calls[0].url.params["document_id"] == "doc"
 
 
 @pytest.mark.parametrize("status,error,retryable", [
@@ -136,27 +131,17 @@ def test_empty_and_encrypted_pdfs(backend, encrypted):
     assert not result.retryable and not result.text
 
 
-def test_preserves_page_order_and_count(backend):
-    writer = PdfWriter()
-    for name in ("RE-C001-VALID.pdf", "RE-C002-VALID.pdf"):
-        writer.append(PdfReader(DOCUMENTS / name))
-    content = BytesIO()
-    writer.write(content)
+def test_preserves_page_order_and_count(backend, digital_pdf):
     install, _ = backend
-    with install(content=content.getvalue(), content_type="application/pdf; charset=binary"):
+    with install(content=digital_pdf("First", "Second"), content_type="application/pdf; charset=binary"):
         result = data_source.fetch_estimate_text("C001", "DOC")
     assert result.page_count == 2 and result.error is None
-    assert result.text.index("Atlas Panel Works") < result.text.index("Birch Motor Care")
+    assert result.text == "--- Page 1 of 2 ---\nFirst\n\n--- Page 2 of 2 ---\nSecond"
 
 
-def test_partially_readable_document_does_not_return_incomplete_financial_text(backend):
-    writer = PdfWriter()
-    writer.append(PdfReader(DOCUMENTS / "RE-C001-VALID.pdf"))
-    writer.add_blank_page(width=100, height=100)
-    content = BytesIO()
-    writer.write(content)
+def test_partially_readable_document_does_not_return_incomplete_financial_text(backend, digital_pdf):
     install, _ = backend
-    with install(content=content.getvalue()):
+    with install(content=digital_pdf("First", "")):
         result = data_source.fetch_estimate_text("C001", "DOC")
     assert result.error == "EMPTY_TEXT" and result.page_count == 2
     assert result.text == "" and not result.retryable

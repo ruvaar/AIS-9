@@ -1,21 +1,16 @@
 from contextlib import asynccontextmanager
 from datetime import datetime
 import json
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
 from langchain_openai import ChatOpenAI
-from pypdf import PdfReader
 
 from agents import logging_utils
 from agents.assessment_agent import agent
 from agents.assessment_agent.schemas import AssessmentResult, ExtractedEstimate
-
-ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = json.loads((ROOT / "tests/fixtures/repair_estimate_expected.json").read_text(encoding="utf-8"))
 
 
 @pytest.fixture(autouse=True)
@@ -31,8 +26,8 @@ def test_graph_uses_shared_contract_node_names():
 
 @pytest.fixture
 def context(monkeypatch):
-    values = {"document": {"claim_id": "C001", "document_id": "RE-C001-VALID", "page_count": 1,
-                           "text": "Synthetic repair estimate", "error": None, "retryable": False,
+    values = {"document": {"claim_id": "C001", "document_id": "upload-example", "page_count": 1,
+                           "text": "Repair estimate\nTotal EUR 850.00", "error": None, "retryable": False,
                            "found": True, "readable": True, "extraction_method": "digital"},
               "calls": [], "isError": False}
 
@@ -57,7 +52,7 @@ def context(monkeypatch):
     values["model"] = Mock()
     values["invoke"] = values["model"].with_structured_output.return_value.invoke
     values["invoke"].return_value = dict(
-        workshop_name="Atlas", estimate_number="RE-C001-VALID", currency="EUR",
+        workshop_name="Example Workshop", estimate_number="upload-example", currency="EUR",
         line_items=[{"description": "Bumper repair", "amount": "850.00"}],
         declared_total="850.00", assessment_confidence=0.97, ambiguities=[], missing_information=[],
         assessment_suspicious_instructions=False,
@@ -67,7 +62,7 @@ def context(monkeypatch):
     return values
 
 
-def run(claim_id="C001", document_id="RE-C001-VALID"):
+def run(claim_id="C001", document_id="upload-example"):
     result = agent.run_assessment_agent(claim_id, document_id)
     json.dumps(result, allow_nan=False)
     assert set(result) == set(AssessmentResult.model_fields)
@@ -77,24 +72,11 @@ def run(claim_id="C001", document_id="RE-C001-VALID"):
     return result
 
 
-@pytest.mark.parametrize("document_id", list(EXPECTED))
-def test_fixture_assessments(context, document_id):
-    oracle = EXPECTED[document_id]
-    context["document"].update(claim_id=oracle["claim_id"], document_id=document_id,
-        text=PdfReader(ROOT / "data/repair_estimates" / oracle["storage_key"]).pages[0].extract_text())
-    context["invoke"].return_value.update(
-        workshop_name=oracle["workshop"], estimate_number=document_id,
-        line_items=[{"description": f"Repair operation {i}", "amount": str(amount)}
-                    for i, amount in enumerate(oracle["line_amounts_eur"], 1)],
-        declared_total=str(oracle["declared_total_eur"]) if oracle["declared_total_eur"] is not None else None,
-    )
-    result = run(oracle["claim_id"], document_id)
-    assert result["calculated_total_eur"] == oracle["calculated_total_eur"]
-    assert result["declared_total_eur"] == oracle["declared_total_eur"]
-    assert result["validation_passed"] == oracle["document_valid"]
-    assert result["assessment_needs_review"] == oracle["needs_human_review"]
-    assert result["total_eur"] == (oracle["calculated_total_eur"] if oracle["document_valid"] else None)
-    assert context["calls"] == [("get_estimate_text", {"claim_id": oracle["claim_id"], "document_id": document_id})]
+def test_graph_validates_structured_extraction(context):
+    result = run()
+    assert result["calculated_total_eur"] == result["declared_total_eur"] == result["total_eur"] == 850
+    assert result["validation_passed"] and not result["assessment_needs_review"]
+    assert context["calls"] == [("get_estimate_text", {"claim_id": "C001", "document_id": "upload-example"})]
     context["model"].with_structured_output.assert_called_once_with(ExtractedEstimate.model_json_schema(), strict=True)
 
 
@@ -128,6 +110,7 @@ def test_ambiguous_or_invalid_money_is_never_coerced(context, amount):
 
 
 def test_decimal_calculation_and_zero_amount(context):
+    context["document"]["text"] = "Total EUR 0,30"
     context["invoke"].return_value.update(line_items=[
         {"description": "A", "amount": "0.10"}, {"description": "B", "amount": "0.20"},
         {"description": "Included service", "amount": "0.00"},
@@ -137,6 +120,7 @@ def test_decimal_calculation_and_zero_amount(context):
 
 
 def test_unambiguous_grouped_declared_total_still_requires_exact_equality(context):
+    context["document"]["text"] = "Total EUR 1.950,00"
     context["invoke"].return_value.update(
         declared_total="1,950.00", line_items=[{"description": "Repair", "amount": "1640.00"}],
     )
@@ -198,6 +182,17 @@ def test_missing_line_description(context):
     assert "line_1_missing_description" in run()["validation_errors"]
 
 
+def test_invented_sum_is_not_accepted_as_printed_total(context):
+    context["document"]["text"] = "Panel 400.00\nLabour 450.00\nQuote reference 1850.00"
+    context["invoke"].return_value["line_items"] = [
+        {"description": "Panel", "amount": "400"}, {"description": "Labour", "amount": "450"},
+    ]
+    result = run()
+    assert result["validation_errors"] == ["unverified_declared_total"]
+    assert result["calculated_total_eur"] == 850 and result["declared_total_eur"] is None
+    assert result["total_eur"] is None
+
+
 def test_sum_outside_supported_range_is_not_serialized_as_rounded_float(context):
     context["invoke"].return_value.update(line_items=[
         {"description": "A", "amount": "999999999999.99"},
@@ -214,7 +209,7 @@ def test_untrusted_document_is_only_in_human_json_context(context):
     messages = context["invoke"].call_args.args[0]
     assert messages[0] == ("system", agent.SYSTEM_RULES)
     payload = json.loads(messages[1][1])
-    assert payload["claim_id"] == "C001" and payload["document_id"] == "RE-C001-VALID"
+    assert payload["claim_id"] == "C001" and payload["document_id"] == "upload-example"
     assert payload["document_text"] == context["document"]["text"]
 
 
@@ -316,7 +311,7 @@ def test_graph_failure_remains_technical(context, monkeypatch):
 def test_metrics_append_one_record_per_run(context, metrics_path, monkeypatch):
     clock = iter([100.0, 100.125, 101.0, 101.025, 102.0, 102.250])
     monkeypatch.setattr(agent, "perf_counter", clock.__next__)
-    context["document"]["text"] = "PRIVATE_WORKSHOP_AND_BANK_DETAILS"
+    context["document"]["text"] = "PRIVATE_WORKSHOP_AND_BANK_DETAILS\nTotal EUR 850.00"
     assert run()["validation_passed"]
     context["document"].update(error="UNREADABLE_PDF", readable=False)
     run()

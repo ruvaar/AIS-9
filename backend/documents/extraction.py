@@ -52,13 +52,24 @@ def _ocr_page(content: bytes, index: int) -> str:
     if os.getenv("TESSERACT_CMD"):
         pytesseract.pytesseract.tesseract_cmd = os.environ["TESSERACT_CMD"]
     try:
-        return pytesseract.image_to_string(image, lang="eng", timeout=8).strip()
+        return pytesseract.image_to_string(image, lang=os.getenv("OCR_LANGUAGE", "eng"), timeout=8).strip()
     except pytesseract.TesseractNotFoundError as exc:
         raise FileNotFoundError from exc
     except pytesseract.TesseractError as exc:
         raise OSError from exc
     except RuntimeError as exc:
         raise TimeoutError from exc
+
+
+def _has_large_image(content: bytes, index: int) -> bool:
+    # A digital heading can sit on top of a scan. OCR the whole page once,
+    # rather than concatenating overlapping digital and OCR line amounts.
+    import pymupdf
+
+    with pymupdf.open(stream=content, filetype="pdf") as pdf:
+        page = pdf[index]
+        return any((pymupdf.Rect(image["bbox"]) & page.rect).get_area() >= page.rect.get_area() / 2
+                   for image in page.get_image_info())
 
 
 def _usable(text: str) -> bool:
@@ -78,13 +89,17 @@ def _extract_pages(content: bytes) -> PDFExtraction:
         ocr_pages = 0
         for index, page in enumerate(reader.pages):
             text = (page.extract_text() or "").strip()
-            if not _usable(text):
+            resources = page.get("/Resources")
+            has_objects = resources and "/XObject" in resources.get_object()
+            if not _usable(text) or (has_objects and _has_large_image(content, index)):
                 text = _ocr_page(content, index)
                 ocr_pages += 1
             if not _usable(text):
                 return PDFExtraction(page_count=count, error="EMPTY_TEXT")
+            if count > 1:
+                text = f"--- Page {index + 1} of {count} ---\n{text}"
             pages.append(text)
-            if sum(map(len, pages)) > MAX_TEXT_CHARS:
+            if sum(map(len, pages)) + 2 * (len(pages) - 1) > MAX_TEXT_CHARS:
                 return PDFExtraction(page_count=count, error="PDF_LIMIT_EXCEEDED")
     except FileNotFoundError:
         return PDFExtraction(page_count=count, error="OCR_UNAVAILABLE")
