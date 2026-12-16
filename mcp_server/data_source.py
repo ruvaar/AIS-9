@@ -1,6 +1,7 @@
 import math
 import os
 import re
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import quote
@@ -144,7 +145,7 @@ def search_terms(query: str, coverage_type: str | None = None, top_k: int = 4) -
         matches.append({**clause, "score": _cosine(query_vector, vector)})
     return sorted(matches, key=lambda match: match["score"], reverse=True)[:top_k]
 
-def fetch_claim_history(policy_id: str) -> dict:
+def fetch_claim_history(policy_id: str, incident_date: date | None = None) -> dict:
     base_url = os.getenv(
         "BACKEND_BASE_URL",
         "http://localhost:8001"
@@ -152,6 +153,7 @@ def fetch_claim_history(policy_id: str) -> dict:
 
     response = httpx.get(
         f"{base_url}/claims/history/{quote(policy_id, safe='')}",
+        params={"incident_date": incident_date.isoformat()} if incident_date else None,
         timeout=10,
     )
 

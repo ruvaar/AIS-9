@@ -7,7 +7,7 @@ import re
 import time
 
 from calendar import monthrange
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import httpx
 
@@ -79,9 +79,9 @@ Rules:
 # --------------------------------------------------
 
 def months_ago(
-    reference: datetime,
+    reference: date,
     months: int,
-) -> datetime:
+) -> date:
 
     year = reference.year
     month = reference.month - months
@@ -112,10 +112,17 @@ def get_previous_history(state: RiskState) -> dict:
         if claim.claim_id != state["claim_id"]
     ]
 
-    now = datetime.now(timezone.utc)
+    incident_date = state.get("incident_date")
+    if incident_date is not None:
+        reference = incident_date
+        previous_claims = [claim for claim in previous_claims if claim.incident_date < incident_date]
+        history_dates = [claim.incident_date for claim in previous_claims]
+    else:
+        reference = datetime.now(timezone.utc)
+        history_dates = [claim.created_at for claim in previous_claims if claim.created_at <= reference]
 
-    cutoff_6 = months_ago(now, 6)
-    cutoff_12 = months_ago(now, 12)
+    cutoff_6 = months_ago(reference, 6)
+    cutoff_12 = months_ago(reference, 12)
 
     return {
         "policy_id": history.policy_id,
@@ -123,14 +130,8 @@ def get_previous_history(state: RiskState) -> dict:
             claim.model_dump(mode="json")
             for claim in previous_claims
         ],
-        "count_last_6_months": sum(
-            cutoff_6 <= claim.created_at <= now
-            for claim in previous_claims
-        ),
-        "count_last_12_months": sum(
-            cutoff_12 <= claim.created_at <= now
-            for claim in previous_claims
-        ),
+        "count_last_6_months": sum(day >= cutoff_6 for day in history_dates),
+        "count_last_12_months": sum(day >= cutoff_12 for day in history_dates),
     }
 
 
@@ -211,11 +212,12 @@ async def fetch_context(state: RiskState) -> dict:
 
                     tool_calls += 1
 
+                    history_args = {"policy_id": state["policy_id"]}
+                    if "incident_date" in state:
+                        history_args["incident_date"] = state["incident_date"].isoformat()
                     response = await session.call_tool(
                         "get_claim_history",
-                        {
-                            "policy_id": state["policy_id"],
-                        },
+                        history_args,
                     )
 
                     if response.isError:
@@ -327,11 +329,13 @@ async def evaluate_risk(state: RiskState) -> dict:
 
     try:
         history = get_previous_history(state)
+        incident_date = state.get("incident_date")
 
         context = json.dumps(
             {
                 "claim_id": state["claim_id"],
                 "policy_id": state["policy_id"],
+                "incident_date": incident_date.isoformat() if incident_date else None,
                 "claim_history": history,
                 "duplicate_check": state[
                     "duplicate"
@@ -595,6 +599,7 @@ def run_risk_agent(
     claim_id: str,
     policy_id: str,
     estimate_hash: str,
+    incident_date: date | str | None = None,
 ) -> dict:
 
     started_at = time.perf_counter()
@@ -612,6 +617,10 @@ def run_risk_agent(
     metrics_complete = False
 
     try:
+        if isinstance(incident_date, str):
+            incident_date = date.fromisoformat(incident_date)
+        if incident_date is not None:
+            state["incident_date"] = incident_date
         final_state = asyncio.run(
             risk_graph.ainvoke(state)
         )

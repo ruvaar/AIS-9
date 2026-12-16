@@ -127,14 +127,19 @@ def test_central_boundary_rejects_an_extra_tool():
         server.mcp.remove_tool("unrelated_tool")
 
 
-def test_mcp_claim_history(monkeypatch):
-    lookup = Mock(return_value={
+@pytest.mark.parametrize("incident_date", [None, "2026-12-10"])
+def test_mcp_claim_history(monkeypatch, incident_date):
+    response = Mock()
+    response.json.return_value = {
         "policy_id": "POL002", "claims": [],
         "count_last_6_months": 0, "count_last_12_months": 0,
-    })
-    monkeypatch.setattr(server, "fetch_claim_history", lookup)
-    asyncio.run(server.mcp.call_tool("get_claim_history", {"policy_id": "POL002"}))
-    lookup.assert_called_once_with("POL002")
+    }
+    get = Mock(return_value=response)
+    monkeypatch.setattr(httpx, "get", get)
+    monkeypatch.setenv("BACKEND_BASE_URL", "http://backend:8001")
+    params = {"incident_date": incident_date} if incident_date else {}
+    asyncio.run(server.mcp.call_tool("get_claim_history", {"policy_id": "POL002", **params}))
+    get.assert_called_once_with("http://backend:8001/claims/history/POL002", params=params or None, timeout=10)
 
 
 def test_mcp_duplicate_estimate(monkeypatch):

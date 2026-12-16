@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 
 from mcp.server.fastmcp import FastMCP
@@ -54,9 +55,10 @@ def search_policy_terms(
 @mcp.tool(annotations=READ_ONLY)
 def get_claim_history(
     policy_id: Annotated[str, Field(min_length=1)],
+    incident_date: date | None = None,
 ) -> ClaimHistoryResult:
     """Retrieve previous claims and claim frequency for a policy."""
-    history = fetch_claim_history(policy_id)
+    history = fetch_claim_history(policy_id, incident_date)
     return ClaimHistoryResult.model_validate(history)
 
 
