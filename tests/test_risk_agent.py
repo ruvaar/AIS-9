@@ -681,20 +681,33 @@ def test_complete_risk_agent_graph(mock_mcp, mock_llm):
     assert mock_llm.ainvoke.await_count == 1
 
 
-def test_worker_passes_incident_date_and_returns_risk_error(monkeypatch):
+@pytest.mark.parametrize("job_variables, error", [
+    ({}, None),
+    ({"estimate_hash": "9" * 64, "incident_date": "2026-12-10"}, "mcp_timeout"),
+])
+def test_risk_worker_contract(monkeypatch, job_variables, error):
     tasks = []
     worker = Mock(work=AsyncMock())
     worker.task.return_value = tasks.append
+    channel = Mock()
+    monkeypatch.setenv("ZEEBE_ADDRESS", "zeebe:26500")
     monkeypatch.setattr(risk_worker, "ZeebeWorker", Mock(return_value=worker))
-    monkeypatch.setattr(risk_worker, "create_insecure_channel", Mock())
+    monkeypatch.setattr(risk_worker, "create_insecure_channel", channel)
     run_agent = Mock(return_value={
-        "risk_level": "HIGH", "flags": [], "rationale": "History unavailable",
-        "needs_human_review": True, "error": "mcp_timeout",
+        "risk_level": "HIGH" if error else "MED", "flags": [], "rationale": "Review required",
+        "needs_human_review": True, "error": error,
     })
     monkeypatch.setattr(risk_worker, "run_risk_agent", run_agent)
 
     asyncio.run(risk_worker.main())
-    result = asyncio.run(tasks[0]("C999", "POL001", "9" * 64, "2026-12-10"))
+    result = asyncio.run(tasks[0]("C999", "POL001", **job_variables))
 
-    run_agent.assert_called_once_with("C999", "POL001", "9" * 64, incident_date="2026-12-10")
-    assert result["risk_error"] == "mcp_timeout"
+    channel.assert_called_once_with(grpc_address="zeebe:26500")
+    worker.task.assert_called_once_with(task_type="risk-agent", timeout_ms=120_000)
+    run_agent.assert_called_once_with(
+        "C999", "POL001", job_variables.get("estimate_hash", ""),
+        incident_date=job_variables.get("incident_date"),
+    )
+    assert result["risk_needs_review"] is True
+    assert "needs_human_review" not in result
+    assert result["risk_error"] == error

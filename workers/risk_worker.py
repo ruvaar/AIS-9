@@ -10,23 +10,18 @@ from pyzeebe import ZeebeWorker, create_insecure_channel
 from agents.risk_agent.agent import run_risk_agent
 
 
-ZEEBE_ADDRESS = os.getenv(
-    "ZEEBE_ADDRESS",
-    "localhost:26500",
-)
-
 logger = logging.getLogger(__name__)
 
 
 async def main():
 
     channel = create_insecure_channel(
-        grpc_address=ZEEBE_ADDRESS
+        grpc_address=os.getenv("ZEEBE_ADDRESS", "localhost:26500")
     )
 
     worker = ZeebeWorker(channel)
 
-    @worker.task(task_type="risk-agent")
+    @worker.task(task_type="risk-agent", timeout_ms=120_000)
     async def risk_agent(
         claim_id: str,
         policy_id: str,
@@ -58,7 +53,7 @@ async def main():
             "risk_level": result["risk_level"],
             "risk_flags": result["flags"],
             "risk_rationale": result["rationale"],
-            "needs_human_review": result["needs_human_review"],
+            "risk_needs_review": result["needs_human_review"],
             "risk_error": result["error"],
         }
 

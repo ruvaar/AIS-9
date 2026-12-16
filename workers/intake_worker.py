@@ -1,20 +1,18 @@
 import asyncio
+import os
 
 from pyzeebe import ZeebeWorker, create_insecure_channel
 from agents.intake_agent.agent import run_intake_agent
 
 
-ZEEBE_ADDRESS = "localhost:26500"
-
-
 async def main():
     channel = create_insecure_channel(
-        grpc_address=ZEEBE_ADDRESS
+        grpc_address=os.getenv("ZEEBE_ADDRESS", "localhost:26500")
     )
 
     worker = ZeebeWorker(channel)
 
-    @worker.task(task_type="intake-agent")
+    @worker.task(task_type="intake-agent", timeout_ms=120_000)
     async def intake_agent(
         claim_id: str,
         policy_id: str,
@@ -34,6 +32,7 @@ async def main():
 
         print(f"Intake Agent result: {result}")
 
+        result["intake_needs_review"] = result.pop("needs_human_review")
         return result
 
     print("Intake worker started.")

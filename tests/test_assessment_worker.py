@@ -22,9 +22,12 @@ def task(monkeypatch):
     # Real PyZeebe registration and job handler, with no gateway/network.
     router = ZeebeTaskRouter()
     router.work = AsyncMock()
-    monkeypatch.setattr(assessment_worker, "create_insecure_channel", lambda **kwargs: object())
+    channel = Mock()
+    monkeypatch.setenv("ZEEBE_ADDRESS", "zeebe:26500")
+    monkeypatch.setattr(assessment_worker, "create_insecure_channel", channel)
     monkeypatch.setattr(assessment_worker, "ZeebeWorker", lambda channel: router)
     asyncio.run(assessment_worker.main())
+    channel.assert_called_once_with(grpc_address="zeebe:26500")
     router.work.assert_awaited_once()
     assert len(router.tasks) == 1
     return router.tasks[0]
@@ -56,7 +59,7 @@ def make_job(retries=3):
 def test_registration_timeout_and_input_boundary(task):
     assert task.type == "assessment-agent"
     assert set(task.config.variables_to_fetch) == {"claim_id", "document_id"}
-    assert task.config.timeout_ms == 300_000
+    assert task.config.timeout_ms == 120_000
     assert task.config.max_jobs_to_activate == task.config.max_running_jobs == 1
     assert task.config.exception_handler is None  # Standard PyZeebe failure/retry handling.
 
