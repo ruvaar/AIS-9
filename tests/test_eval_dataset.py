@@ -322,6 +322,14 @@ def test_history_hashes_match_files():
         assert record["policy_id"] in seeded_policies()
 
 
+def test_sql_seed_hashes_match_historical_pdfs():
+    sql = (ROOT / "db/init/04_seed_claims.sql").read_text(encoding="utf-8")
+    hashes = dict(re.findall(
+        r"\('([^']+)', '[^']+', '[\d-]+', '(?:[^']|'')*',\s*'([a-f0-9]{64})'", sql,
+    ))
+    assert hashes == {claim_id: sha256(ROOT / record["estimate_pdf"]) for claim_id, record in HISTORY.items()}
+
+
 def test_duplicate_estimates_are_byte_identical_to_history():
     duplicates = [c for c in CLAIMS if c["estimate"]["variant"] == "duplicate_of_history"]
     assert len(duplicates) == 2

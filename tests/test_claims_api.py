@@ -235,7 +235,8 @@ def test_history_unknown_policy(api):
     assert response.status_code == 404
 
 
-def test_history_excludes_current_claim(api):
+@pytest.mark.parametrize("incident_date", [None, "2026-12-10"])
+def test_history_excludes_current_claim(api, incident_date):
     client, connection = api
 
     connection.execute.return_value.fetchone.side_effect = [
@@ -248,22 +249,17 @@ def test_history_excludes_current_claim(api):
 
     connection.execute.return_value.fetchall.return_value = []
 
-    response = client.get(
-        "/claims/history/POL001",
-        params={"exclude_claim_id": "TEST001"},
-    )
+    params = {"exclude_claim_id": "TEST001"}
+    if incident_date:
+        params["incident_date"] = incident_date
+    response = client.get("/claims/history/POL001", params=params)
 
     assert response.status_code == 200
 
     calls = connection.execute.call_args_list
-
-    assert calls[1].args[1] == (
-        "POL001", "TEST001"
-    )
-
-    assert calls[2].args[1] == (
-        "POL001", "TEST001"
-    )
+    reference = date.fromisoformat(incident_date) if incident_date else None
+    assert calls[1].args[1] == ("POL001", "TEST001", reference, reference)
+    assert calls[2].args[1] == (reference, "POL001", "TEST001")
 
 
 # --------------------------------------------------

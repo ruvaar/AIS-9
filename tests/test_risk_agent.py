@@ -3,7 +3,7 @@
 
 import asyncio
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
@@ -16,6 +16,7 @@ from mcp_server.schemas import (
     ClaimHistoryResult,
     DuplicateCheckResult,
 )
+from workers import risk_worker
 
 
 # --------------------------------------------------
@@ -183,6 +184,31 @@ def test_two_previous_claims_do_not_force_review():
 
     assert result.risk_level == "LOW"
     assert "FREQUENT_CLAIMS" not in result.flags
+
+
+@pytest.mark.parametrize("first_day, count, level", [(29, 3, "MED"), (28, 2, "LOW")])
+def test_frequency_uses_incident_date_and_excludes_same_day_and_future_claims(first_day, count, level):
+    dates = {
+        "H001": date(2024, 2, first_day),
+        "H002": date(2024, 3, 10),
+        "H003": date(2024, 8, 30),
+        "H004": date(2024, 8, 31),
+        "H005": date(2024, 9, 1),
+        "C999": date(2024, 8, 30),
+    }
+    claims = [dict(make_claim(claim_id), incident_date=incident_date,
+                   created_at=datetime(2026, 1, 1, tzinfo=timezone.utc))
+              for claim_id, incident_date in dates.items()]
+    state = make_state(claims=claims)
+    state["incident_date"] = date(2024, 8, 31)
+
+    history = agent.get_previous_history(state)
+    assert history["count_last_6_months"] == count
+    assert history["count_last_12_months"] == 3
+    assert {claim["claim_id"] for claim in history["claims"]} == {"H001", "H002", "H003"}
+    result = finalize(state)
+    assert result.risk_level == level
+    assert ("FREQUENT_CLAIMS" in result.flags) == (count == 3)
 
 
 def test_old_claims_do_not_trigger_frequent_claims():
@@ -642,10 +668,33 @@ def test_complete_risk_agent_graph(mock_mcp, mock_llm):
         "C999",
         "POL001",
         "9" * 64,
+        incident_date="2026-12-10",
     )
 
     assert result["risk_level"] == "LOW"
     assert result["needs_human_review"] is False
     assert result["error"] is None
     assert mock_mcp.call_tool.await_count == 2
+    assert mock_mcp.call_tool.await_args_list[0].args == (
+        "get_claim_history", {"policy_id": "POL001", "incident_date": "2026-12-10"},
+    )
     assert mock_llm.ainvoke.await_count == 1
+
+
+def test_worker_passes_incident_date_and_returns_risk_error(monkeypatch):
+    tasks = []
+    worker = Mock(work=AsyncMock())
+    worker.task.return_value = tasks.append
+    monkeypatch.setattr(risk_worker, "ZeebeWorker", Mock(return_value=worker))
+    monkeypatch.setattr(risk_worker, "create_insecure_channel", Mock())
+    run_agent = Mock(return_value={
+        "risk_level": "HIGH", "flags": [], "rationale": "History unavailable",
+        "needs_human_review": True, "error": "mcp_timeout",
+    })
+    monkeypatch.setattr(risk_worker, "run_risk_agent", run_agent)
+
+    asyncio.run(risk_worker.main())
+    result = asyncio.run(tasks[0]("C999", "POL001", "9" * 64, "2026-12-10"))
+
+    run_agent.assert_called_once_with("C999", "POL001", "9" * 64, incident_date="2026-12-10")
+    assert result["risk_error"] == "mcp_timeout"
