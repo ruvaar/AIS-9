@@ -1,11 +1,11 @@
 claim_id,category,session_order,evaluator,session_date,active_time_seconds,manual_steps,manual_policy_valid,manual_covered,manual_articles,manual_repair_total_eur,manual_fraud_indicators,manual_decision,mistakes,mistake_details,notes
-C001,STP_NORMAL,4,,,,,,,,,,,,,
-C004,STP_NORMAL,10,,,,,,,,,,,,,
-C005,HIGH_VALUE,3,,,,,,,,,,,,,
-C006,EXCLUSION_OR_EXPIRED,9,,,,,,,,,,,,,
-C007,EXCLUSION_OR_EXPIRED,6,,,,,,,,,,,,,
-C010,FRAUD_RISK,8,,,,,,,,,,,,,
-C012,STP_NORMAL,1,,,,,,,,,,,,,
-C015,STP_NORMAL,7,,,,,,,,,,,,,
-C023,FRAUD_RISK,5,,,,,,,,,,,,,
-C027,INVALID_PDF,2,,,,,,,,,,,,,
+C001,STP_NORMAL,4,RA,2026-12-14,90,5,Y,Y,3,850,,APPROVE,,,
+C004,STP_NORMAL,10,RA,2026-12-14,89,5,Y,Y,3,4500,POL003 had recent crash,ESCALATE,,,
+C005,HIGH_VALUE,3,RA,2026-12-14,99,5,Y,Y,3,4500,,ESCALATE,,,
+C006,EXCLUSION_OR_EXPIRED,9,RA,2026-12-14,50,1,N,NOT_CHECKED,,,,REJECT,,,Havent checked beyond step 1 as it is expired anyways
+C007,EXCLUSION_OR_EXPIRED,6,RA,2026-12-14,35,2,Y,N,6,,POL001 had recent crash,REJECT,,,
+C010,FRAUD_RISK,8,RA,2026-12-14,109,5,Y,Y,3,1390,DUPLICATE,REJECT,,,Duplicated claim
+C012,STP_NORMAL,1,RA,2026-12-14,148,5,Y,Y,4,620,,APPROVE,,,
+C015,STP_NORMAL,7,RA,2026-12-14,198,5,Y,Y,4,690,,APPROVE,,,
+C023,FRAUD_RISK,5,RA,2026-12-14,84,5,Y,Y,3,1380,3 recent claims,ESCALATE,,,
+C027,INVALID_PDF,2,RA,2026-12-14,85,5,Y,Y,3,1950,,APPROVE,,,
