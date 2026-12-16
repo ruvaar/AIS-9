@@ -8,3 +8,5 @@ venv
 docs
 tests
 data
+reports
+logs

@@ -1,1 +1,1 @@
-"""Planned document metadata/storage module; no OCR implemented yet."""
+"""Repair estimate storage, extraction and read-only retrieval."""

@@ -7,8 +7,11 @@ from urllib.parse import quote
 
 import httpx
 from pypdf import PdfReader
+from pydantic import ValidationError
 
 from agents.config import get_embeddings
+from backend.documents.schemas import DocumentMetadata, DocumentText
+from mcp_server.schemas import EstimateTextResult
 
 
 POLICY_TERMS_PDF = Path(__file__).resolve().parents[1] / "data" / "insurance_terms.pdf"
@@ -62,6 +65,64 @@ def fetch_policy(policy_id: str) -> dict | None:
         return None
     response.raise_for_status()
     return response.json()
+
+
+def fetch_claim_document_meta(claim_id: str, document_id: str) -> DocumentMetadata:
+    base_url = os.getenv("BACKEND_BASE_URL", "http://localhost:8001").rstrip("/")
+    response = httpx.get(
+        f"{base_url}/documents/{quote(claim_id, safe='')}/meta",
+        params={"document_id": document_id}, timeout=10,
+    )
+    if response.status_code == 404:
+        raise ValueError("Document not found for this claim")
+    response.raise_for_status()
+    metadata = DocumentMetadata.model_validate(response.json())
+    if (metadata.claim_id, metadata.document_id) != (claim_id, document_id):
+        raise ValueError("Document metadata identity mismatch")
+    return metadata
+
+
+def fetch_estimate_text(claim_id: str, document_id: str) -> EstimateTextResult:
+    if not claim_id.strip() or not document_id.strip():
+        raise ValueError("Provide nonblank claim_id and document_id.")
+
+    def failure(error: str, retryable: bool = False) -> EstimateTextResult:
+        return EstimateTextResult(claim_id=claim_id, document_id=document_id, found=False,
+                                  readable=False, error=error, retryable=retryable)
+
+    base_url = os.getenv("BACKEND_BASE_URL", "http://localhost:8001").rstrip("/")
+    try:
+        response = httpx.get(
+            f"{base_url}/documents/{quote(claim_id, safe='')}/text",
+            params={"document_id": document_id}, timeout=25,
+        )
+    except httpx.RequestError:
+        return failure("BACKEND_UNAVAILABLE", retryable=True)
+    if response.status_code == 404:
+        return failure("DOCUMENT_UNAVAILABLE")
+    unavailable = response.status_code in (408, 429) or response.status_code >= 500
+    if response.status_code != 200 and not unavailable:
+        return failure("BACKEND_ERROR")
+    try:
+        document = DocumentText.model_validate_json(response.content)
+    except ValidationError:
+        if unavailable:
+            return failure("BACKEND_UNAVAILABLE", retryable=True)
+        return failure("BACKEND_ERROR")
+    if (document.claim_id, document.document_id) != (claim_id, document_id):
+        return failure("BACKEND_ERROR")
+    if unavailable and document.error not in ("OCR_UNAVAILABLE", "OCR_FAILED", "EXTRACTION_TIMEOUT"):
+        return failure("BACKEND_UNAVAILABLE", retryable=True)
+    if not document.found:
+        return failure("DOCUMENT_UNAVAILABLE")
+    if not document.readable or document.error:
+        return EstimateTextResult(
+            claim_id=claim_id, document_id=document_id, found=True, readable=False,
+            page_count=document.page_count, error=document.error or "UNREADABLE_PDF", retryable=unavailable,
+        )
+    if not document.text.strip() or document.page_count < 1 or not document.extraction_method:
+        return failure("BACKEND_ERROR")
+    return EstimateTextResult(**document.model_dump())
 
 
 def _cosine(left: list[float], right: list[float]) -> float:
