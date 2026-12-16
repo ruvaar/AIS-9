@@ -8,8 +8,9 @@ import xml.etree.ElementTree as ET
 import pytest
 from pyzeebe import Job, JobController, ZeebeTaskRouter
 
-from agents.assessment_agent.agent import failure, validate_result
+from agents.assessment_agent.agent import failure
 from agents.assessment_agent.schemas import AssessmentResult
+from agents.assessment_agent.validation import validate_result
 from workers import assessment_worker
 
 
@@ -32,8 +33,8 @@ def task(monkeypatch):
 @pytest.fixture
 def payload():
     return AssessmentResult(
-        claim_id="C001", document_id="RE-C001-VALID", workshop_name="Atlas",
-        estimate_number="RE-C001-VALID", currency="EUR",
+        claim_id="C001", document_id="upload-example", workshop_name="Example Workshop",
+        estimate_number="upload-example", currency="EUR",
         line_items=[{"description": "Repair", "amount": "850.00"}],
         declared_total="850.00", assessment_confidence=0.97, ambiguities=[], missing_information=[],
         declared_total_eur=850, calculated_total_eur=850, total_eur=850,
@@ -47,7 +48,7 @@ def make_job(retries=3):
         bpmn_process_id="ais9-assessment-test", process_definition_version=1,
         process_definition_key=3, element_id="AssessmentTask", element_instance_key=4,
         custom_headers={}, worker="test", retries=retries, deadline=0,
-        variables={"claim_id": "C001", "document_id": "RE-C001-VALID",
+        variables={"claim_id": "C001", "document_id": "upload-example",
                    "confidence": 0.9, "needs_human_review": True, "covered": True},
     )
 
@@ -66,7 +67,7 @@ def test_agent_runs_off_event_loop_and_returns_json(task, payload, monkeypatch):
 
     def run_agent(claim_id, document_id):
         agent_threads.append(threading.get_ident())
-        assert (claim_id, document_id) == ("C001", "RE-C001-VALID")
+        assert (claim_id, document_id) == ("C001", "upload-example")
         # Extra variables are not propagated into the process.
         return payload | {"confidence": 0, "needs_human_review": False, "covered": False}
 

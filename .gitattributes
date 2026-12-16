@@ -1,2 +1,0 @@
-# PDF byte offsets must not be changed by Windows line-ending conversion.
-data/repair_estimates/*.pdf -text

@@ -21,7 +21,8 @@ docker compose up -d --build
 Set `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` and `EMBEDDING_MODEL` in `.env`
 for your provider. Backend docs:
 <http://localhost:8001/docs>. PostgreSQL: `localhost:5433`, database/user `ais`,
-default password `ais_local_only`. SQL seeds run when the database volume is first created.
+default password `ais_local_only`. The initial volume has sample policies and
+business history but **no repair estimates**. API use does not require Camunda or an LLM.
 
 For an existing policy database, apply the document and claim scripts in place
 after Compose starts. They preserve existing records; keep the volume.
@@ -51,21 +52,63 @@ PDF article embeddings are cached in memory; restart MCP after changing the PDF
 or embedding settings. The PDF is used for CASCO policies. Retrieval and all
 three agents call the configured model provider.
 
+## Submit a repair estimate
+
+Use the upload form in Swagger or submit an actual PDF in PowerShell:
+
+```powershell
+$doc = curl.exe -fsS -F 'claim_id=demo-1' -F 'file=@estimate.pdf;type=application/pdf' http://localhost:8001/documents/upload | ConvertFrom-Json
+Invoke-RestMethod "http://localhost:8001/documents/demo-1/text?document_id=$($doc.document_id)"
+# With MCP running, read the same document without calling a model:
+python -s scripts/verify_repair_estimate.py demo-1 $doc.document_id
+```
+
+Keep the returned `document_id` for Assessment and `sha256_hash` for Risk.
+Compose persists the original file in `./data/uploads`; a host backend defaults
+to the same folder (`DOCUMENT_STORAGE_DIR`). PostgreSQL stores metadata and
+successful text extraction. See [Document processing](docs/assessment.md)
+for existing installations, OCR settings, limits, validation and evaluation rules.
+
 ## Tests
 
 ```powershell
-# Offline by default; set $env:RUN_DOCUMENTS_DB_TESTS='1' to include seeded PostgreSQL
+# Offline, no Docker, model key or installed Tesseract required
 python -s -m pytest -q -ra
-# Live backend checks: requires the running Compose stack
-python -s scripts/verify_api.py
-# Live policy + PDF + agent checks: requires backend, MCP and model access
-python -s scripts/verify_intake.py
-python -s scripts/verify_assessment.py
-# Live worker checks: requires Camunda, backend, MCP, policy/intake workers and model access
-# Deploys the current DMN and two test processes automatically
-python -s scripts/verify_workers.py
-# DMN checks: run after verify_workers.py or deploy the DMN in Modeler
-python -s scripts/verify_decision.py
+# Isolated PostgreSQL + API + MCP, no model calls or evaluation files
+python -s scripts/run_integration_tests.py
+```
+
+Optional Assessment evaluation requires the shared datasets in `data/`
+once available on main. Alternatively, add `--data-dir "D:/external/data"`
+to point to an existing external data directory. Missing inputs are reported
+before Docker starts. Run each set separately:
+
+```powershell
+python -s scripts/run_integration_tests.py --dataset primary
+python -s scripts/run_integration_tests.py --dataset challenge
+# Opt-in live Assessment, using configured credentials (billable)
+python -s scripts/run_integration_tests.py --live --dataset primary
+python -s scripts/run_integration_tests.py --live --dataset challenge
+```
+
+Each command using the runner creates a new Compose project, waits for health
+checks and removes only its own containers, volumes and network in a finally
+block. No host ports or running development services are needed. Find JUnit
+and any evaluation results under `reports/ais9test-*/`. A failed comparison
+exits nonzero. Add `--case <claim-id>` to select one input, or `--interval 6`
+to space live calls by at least six seconds.
+
+The existing `verify_api.py`, `verify_intake.py`, `verify_workers.py` and
+`verify_decision.py` are manual tools for a configured stack, not part of this
+runner. The worker check deploys processes and creates instances. Do not run
+it as an automated test against the normal environment.
+
+```powershell
+# Manual smoke checks only, on a dedicated local stack
+python -s scripts/verify_api.py       # backend
+python -s scripts/verify_intake.py    # backend, MCP and model access
+python -s scripts/verify_workers.py   # also Camunda and policy/intake workers
+python -s scripts/verify_decision.py  # after DMN deployment
 ```
 
 ## Status

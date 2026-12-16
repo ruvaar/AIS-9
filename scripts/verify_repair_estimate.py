@@ -1,8 +1,8 @@
 """Invoke the live MCP tool without an agent, LLM or embeddings.
 
-Requires the seeded backend and existing MCP server to be running.
-Run: python scripts/verify_repair_estimate.py C001 RE-C001-VALID
-Check a mismatch: add --expect-error DOCUMENT_UNAVAILABLE with claim C002.
+Requires a submitted document, backend and existing MCP server to be running.
+Run: python scripts/verify_repair_estimate.py CLAIM_ID DOCUMENT_ID
+Check a mismatch: add --expect-error DOCUMENT_UNAVAILABLE with another claim.
 """
 
 import argparse
