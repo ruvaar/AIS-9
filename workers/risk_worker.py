@@ -26,6 +26,7 @@ async def main():
         claim_id: str,
         policy_id: str,
         estimate_hash: str | None = None,
+        incident_date: str | None = None,
     ) -> dict:
 
         started_at = time.perf_counter()
@@ -40,6 +41,7 @@ async def main():
             claim_id,
             policy_id,
             estimate_hash or "",
+            incident_date=incident_date,
         )
 
         duration_ms = round(
@@ -52,6 +54,7 @@ async def main():
             "risk_flags": result["flags"],
             "risk_rationale": result["rationale"],
             "risk_needs_review": result["needs_human_review"],
+            "risk_error": result["error"],
         }
 
         trace = {

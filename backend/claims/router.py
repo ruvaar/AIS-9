@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from psycopg import Connection
 
@@ -71,6 +73,7 @@ def get_claim_history(
     policy_id: str,
     exclude_claim_id: str | None = None,
     connection: Connection = Depends(get_connection),
+    incident_date: date | None = None,
 ):
     policy = connection.execute(
         "SELECT policy_id FROM policy.policies WHERE policy_id = %s",
@@ -88,27 +91,35 @@ def get_claim_history(
         FROM claims.claims
         WHERE policy_id = %s
           AND claim_id IS DISTINCT FROM %s
+          AND (%s::date IS NULL OR incident_date < %s::date)
         ORDER BY created_at DESC
         """,
-        (policy_id, exclude_claim_id),
+        (policy_id, exclude_claim_id, incident_date, incident_date),
     ).fetchall()
 
     counts = connection.execute(
         """
+        WITH anchor AS (SELECT %s::date AS reference_date)
         SELECT
             COUNT(*) FILTER (
-                WHERE created_at >= NOW() - INTERVAL '6 months'
-                  AND created_at <= NOW()
+                WHERE CASE WHEN reference_date IS NULL
+                    THEN created_at BETWEEN NOW() - INTERVAL '6 months' AND NOW()
+                    ELSE incident_date >= reference_date - INTERVAL '6 months'
+                         AND incident_date < reference_date
+                END
             ) AS count_last_6_months,
             COUNT(*) FILTER (
-                WHERE created_at >= NOW() - INTERVAL '12 months'
-                  AND created_at <= NOW()
+                WHERE CASE WHEN reference_date IS NULL
+                    THEN created_at BETWEEN NOW() - INTERVAL '12 months' AND NOW()
+                    ELSE incident_date >= reference_date - INTERVAL '12 months'
+                         AND incident_date < reference_date
+                END
             ) AS count_last_12_months
-        FROM claims.claims
+        FROM claims.claims CROSS JOIN anchor
         WHERE policy_id = %s
           AND claim_id IS DISTINCT FROM %s
         """,
-        (policy_id, exclude_claim_id),
+        (incident_date, policy_id, exclude_claim_id),
     ).fetchone()
 
     return ClaimHistory(

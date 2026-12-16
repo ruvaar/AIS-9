@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal, TypedDict
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -28,6 +29,7 @@ class RiskState(TypedDict, total=False):
     claim_id: str
     policy_id: str
     estimate_hash: str
+    incident_date: date
 
     history: ClaimHistoryResult
     duplicate: DuplicateCheckResult
