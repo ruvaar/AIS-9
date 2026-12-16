@@ -38,6 +38,8 @@ async def main():
         ):
             raise ValueError("Inconsistent assessment success result")
         if not result.validation_passed:
+            # Unreadable PDFs keep their assessment_error and complete for review.
+            # Neither process currently catches a BPMN error on this job type.
             result.total_eur = None
             result.assessment_needs_review = True
         # Schema serialization excludes arbitrary extra fields, including Intake flags.

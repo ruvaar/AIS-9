@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 import pytest
 from pyzeebe import Job, JobController, ZeebeTaskRouter
 
+from agents.assessment_agent.agent import failure, validate_result
 from agents.assessment_agent.schemas import AssessmentResult
 from workers import assessment_worker
 
@@ -81,10 +82,13 @@ def test_agent_runs_off_event_loop_and_returns_json(task, payload, monkeypatch):
     adapter.fail_job.assert_not_awaited()
 
 
-@pytest.mark.parametrize("error", ["declared_total_mismatch", "missing_declared_total", "DOCUMENT_UNAVAILABLE"])
-def test_document_failures_complete_as_review_results(task, payload, monkeypatch, error):
-    payload.update(validation_passed=False, total_eur=None, assessment_needs_review=True,
-                   validation_errors=[error], assessment_failure_type="document")
+@pytest.mark.parametrize("error", [
+    "declared_total_mismatch", "missing_declared_total", "ambiguous_information", "prompt_injection_attempt",
+])
+def test_business_failures_complete_as_review_results(task, payload, monkeypatch, error):
+    # Even stale success fields must not escape when validation has failed.
+    payload.update(validation_passed=False, validation_errors=[error], assessment_failure_type="document",
+                   assessment_suspicious_instructions=error == "prompt_injection_attempt")
     monkeypatch.setattr(assessment_worker, "run_assessment_agent", Mock(return_value=payload))
     adapter = AsyncMock()
     job = make_job()
@@ -92,23 +96,50 @@ def test_document_failures_complete_as_review_results(task, payload, monkeypatch
     output = adapter.complete_job.call_args.kwargs["variables"]
     assert output["assessment_needs_review"] and output["total_eur"] is None
     assert output["validation_errors"] == [error]
+    assert output["assessment_error"] is None
+    assert output["assessment_suspicious_instructions"] == (error == "prompt_injection_attempt")
+    adapter.throw_error.assert_not_awaited()
     adapter.fail_job.assert_not_awaited()
 
 
-@pytest.mark.parametrize("retries", [3, 1])
-@pytest.mark.parametrize("retryable", [True, False])
-def test_technical_failures_use_real_pyzeebe_retry_handler(task, payload, monkeypatch, retries, retryable):
-    payload.update(validation_passed=False, total_eur=None, assessment_needs_review=True,
-                   assessment_failure_type="technical", assessment_error="BACKEND_UNAVAILABLE",
-                   assessment_retryable=retryable)
-    monkeypatch.setattr(assessment_worker, "run_assessment_agent", Mock(return_value=payload))
+@pytest.mark.parametrize("error", [
+    "UNREADABLE_PDF", "EMPTY_TEXT", "ENCRYPTED_PDF", "empty_document", "DOCUMENT_UNAVAILABLE",
+])
+def test_unreadable_or_missing_document_keeps_reason_without_uncaught_bpmn_error(task, monkeypatch, error):
+    job = make_job()
+    result = validate_result({**job.variables, **failure(error)})["result"].model_dump(mode="json")
+    monkeypatch.setattr(assessment_worker, "run_assessment_agent", Mock(return_value=result))
     adapter = AsyncMock()
+    asyncio.run(task.job_handler(job, JobController(job, adapter)))
+    adapter.complete_job.assert_awaited_once()
+    output = adapter.complete_job.call_args.kwargs["variables"]
+    assert output["assessment_failure_type"] == "document"
+    assert output["assessment_error"] == error and output["validation_errors"] == [error]
+    assert output["assessment_needs_review"] and not output["validation_passed"]
+    assert output["total_eur"] is None and not output["assessment_retryable"]
+    assert not {"confidence", "needs_human_review", "covered"} & output.keys()
+    adapter.fail_job.assert_not_awaited()
+    adapter.throw_error.assert_not_awaited()
+
+
+@pytest.mark.parametrize("retries", [3, 1])
+@pytest.mark.parametrize("error,retryable", [
+    ("BACKEND_UNAVAILABLE", True),  # Includes database 503 responses.
+    ("mcp_document_failed", True), ("OCR_UNAVAILABLE", True), ("OCR_FAILED", True),
+    ("EXTRACTION_TIMEOUT", True), ("assessment_extraction_failed", True),
+    ("assessment_extraction_failed", False), ("BACKEND_ERROR", False),
+])
+def test_technical_failures_use_real_pyzeebe_retry_handler(task, monkeypatch, retries, error, retryable):
     job = make_job(retries)
+    state = {**job.variables, **failure(error, technical=True, retryable=retryable)}
+    result = validate_result(state)["result"].model_dump(mode="json")
+    monkeypatch.setattr(assessment_worker, "run_assessment_agent", Mock(return_value=result))
+    adapter = AsyncMock()
     asyncio.run(task.job_handler(job, JobController(job, adapter)))
     adapter.complete_job.assert_not_awaited()
     adapter.fail_job.assert_awaited_once()
     assert adapter.fail_job.call_args.kwargs["retries"] == retries - 1
-    assert "BACKEND_UNAVAILABLE" in adapter.fail_job.call_args.kwargs["message"]
+    assert error in adapter.fail_job.call_args.kwargs["message"]
     assert adapter.fail_job.call_args.kwargs["variables"] == {}
     adapter.throw_error.assert_not_awaited()
 
