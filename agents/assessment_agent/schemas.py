@@ -17,6 +17,9 @@ class ExtractedEstimate(BaseModel):
     workshop_name: str | None
     estimate_number: str | None
     currency: str | None
+    declared_total: str | None = Field(
+        description="Copy the explicit gross total before extracting rows. Null if absent or pending; never sum rows."
+    )
     line_items: list[RepairLineItem]
     vat_mode: Literal["included", "added", "unclear"] | None = None
     vat_amount: str | None = None
@@ -24,7 +27,6 @@ class ExtractedEstimate(BaseModel):
     deductible: str | None = None
     payable_balance: str | None = None
     authoritative_revision: str | None = None
-    declared_total: str | None = Field(description="Printed declared total; never calculate or infer a missing total.")
     assessment_confidence: float = Field(ge=0, le=1, allow_inf_nan=False)
     ambiguities: list[str]
     missing_information: list[str] = Field(

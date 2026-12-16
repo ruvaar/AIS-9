@@ -14,13 +14,13 @@ from verify_assessment import DATA, DATASETS, answer_key, require_file, score
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def evaluation_inputs(data_dir, dataset_name, case):
+def evaluation_inputs(data_dir, dataset_name, cases):
     path = require_file(data_dir / DATASETS[dataset_name])
     answer_key(data_dir, dataset_name)
     dataset = json.loads(path.read_text(encoding="utf-8"))
     documents = {c["claim_id"]: c["repair_estimate_pdf"] for c in dataset["claims"]
-                 if not case or c["claim_id"] == case}
-    if not documents:
+                 if not cases or c["claim_id"] in cases}
+    if not documents or (cases and set(cases) != set(documents)):
         raise ValueError("Unknown case in dataset")
     history_fields = ("claim_id", "policy_id", "incident_date", "incident_text", "estimate_pdf",
                       "estimate_sha256", "total_eur", "status", "decision")
@@ -45,8 +45,8 @@ def main():
     parser.add_argument("--dataset", choices=DATASETS, help="Also evaluate an optional shared dataset")
     parser.add_argument("--data-dir", type=Path, default=DATA, help="Directory containing the optional JSON and PDFs")
     parser.add_argument("--live", action="store_true", help="Make real Assessment LLM calls")
-    parser.add_argument("--case", help="Restrict to one claim in the selected dataset")
-    parser.add_argument("--interval", type=int, default=0, help="Minimum seconds between live cases")
+    parser.add_argument("--case", action="append", help="Select a claim; repeat to rerun multiple cases")
+    parser.add_argument("--interval", type=int, default=5, help="Minimum seconds between live cases (default: 5)")
     args = parser.parse_args()
     if (args.live or args.case) and not args.dataset:
         args.dataset = "primary"

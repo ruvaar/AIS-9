@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, Mock
 import httpx
 import pytest
 from langchain_openai import ChatOpenAI
+from openai import APIStatusError
 
 from agents import logging_utils
 from agents.assessment_agent import agent
@@ -27,7 +28,7 @@ def test_graph_uses_shared_contract_node_names():
 @pytest.fixture
 def context(monkeypatch):
     values = {"document": {"claim_id": "C001", "document_id": "upload-example", "page_count": 1,
-                           "text": "Repair estimate\nTotal EUR 850.00", "error": None, "retryable": False,
+                           "text": "Bumper repair 850.00\nTotal EUR 850.00", "error": None, "retryable": False,
                            "found": True, "readable": True, "extraction_method": "digital"},
               "calls": [], "isError": False}
 
@@ -110,7 +111,7 @@ def test_ambiguous_or_invalid_money_is_never_coerced(context, amount):
 
 
 def test_decimal_calculation_and_zero_amount(context):
-    context["document"]["text"] = "Total EUR 0,30"
+    context["document"]["text"] = "A 0,10\nB 0,20\nIncluded service 0,00\nTotal EUR 0,30"
     context["invoke"].return_value.update(line_items=[
         {"description": "A", "amount": "0.10"}, {"description": "B", "amount": "0.20"},
         {"description": "Included service", "amount": "0.00"},
@@ -120,7 +121,7 @@ def test_decimal_calculation_and_zero_amount(context):
 
 
 def test_unambiguous_grouped_declared_total_still_requires_exact_equality(context):
-    context["document"]["text"] = "Total EUR 1.950,00"
+    context["document"]["text"] = "Repair 1.640,00\nTotal EUR 1.950,00"
     context["invoke"].return_value.update(
         declared_total="1,950.00", line_items=[{"description": "Repair", "amount": "1640.00"}],
     )
@@ -167,7 +168,25 @@ def test_ambiguous_ocr_amount_fails_even_when_normalized_totals_balance(context)
     )
     result = run()
     assert not result["validation_passed"] and result["extraction_method"] == "ocr"
-    assert result["validation_errors"] == ["ambiguous_information"]
+    assert set(result["validation_errors"]) == {"ambiguous_information", "line_1_unverified_amount"}
+
+
+@pytest.mark.parametrize("text,changes,reason", [
+    ("Panel 400\nLabour 350\nTotal 850", {}, "line_2_unverified_amount"),
+    ("Panel 425\nTotal 850", {"line_items": [{"description": "Panel", "amount": "425"}] * 2},
+     "line_2_unverified_amount"),
+    ("Repair 700\nTotal 850", {"line_items": [{"description": "Repair", "amount": "700"}],
+                               "vat_mode": "added", "vat_amount": "150"}, "unverified_added_vat"),
+])
+def test_balancing_the_total_with_unsupported_amounts_is_blocked(context, text, changes, reason):
+    context["document"]["text"] = text
+    context["invoke"].return_value.update({
+        "line_items": [{"description": "Panel", "amount": "400"}, {"description": "Labour", "amount": "450"}],
+    } | changes)
+    result = run()
+    assert result["declared_total_eur"] == result["calculated_total_eur"] == 850
+    assert result["validation_errors"] == [reason]
+    assert result["total_eur"] is None
 
 
 def test_missing_security_assessment_fails_closed(context):
@@ -284,6 +303,20 @@ def test_retry_success_requires_review_like_intake(context):
     assert context["invoke"].call_count == 2
 
 
+@pytest.mark.parametrize("status,delays", [(401, []), (400, []), (429, [5, 10]), (503, [1, 2])])
+def test_provider_retries_are_bounded_and_reuse_the_client(context, monkeypatch, status, delays):
+    waits = []
+    monkeypatch.setattr(agent, "sleep", waits.append)
+    response = httpx.Response(status, request=httpx.Request("POST", "https://model.test"))
+    context["invoke"].side_effect = APIStatusError("provider failure", response=response, body=None)
+    result = run()
+    assert result["assessment_failure_type"] == "technical"
+    assert result["assessment_retryable"] == bool(delays)
+    assert context["invoke"].call_count == 1 + len(delays)
+    assert waits == delays
+    context["get_llm"].assert_called_once()
+
+
 @pytest.mark.parametrize("exception,retryable", [(ValueError("Malformed"), False), (httpx.ReadTimeout("Timeout"), True)])
 def test_extraction_failure_stops_at_three_attempts(context, exception, retryable):
     context["invoke"].side_effect = exception
@@ -311,7 +344,7 @@ def test_graph_failure_remains_technical(context, monkeypatch):
 def test_metrics_append_one_record_per_run(context, metrics_path, monkeypatch):
     clock = iter([100.0, 100.125, 101.0, 101.025, 102.0, 102.250])
     monkeypatch.setattr(agent, "perf_counter", clock.__next__)
-    context["document"]["text"] = "PRIVATE_WORKSHOP_AND_BANK_DETAILS\nTotal EUR 850.00"
+    context["document"]["text"] += "\nPRIVATE_WORKSHOP_AND_BANK_DETAILS"
     assert run()["validation_passed"]
     context["document"].update(error="UNREADABLE_PDF", readable=False)
     run()

@@ -22,6 +22,7 @@ services:
     environment:
       DATABASE_URL: &db_url postgresql://evaluator:disposable@db:5432/evaluation
       DOCUMENT_STORAGE_DIR: /documents
+      OCR_LANGUAGE: eng+slv
     volumes:
       - documents:/documents
     depends_on:

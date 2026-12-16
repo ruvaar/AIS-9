@@ -10,9 +10,12 @@ Read all pages. Distinguish continuations from superseded quotes. Use ONLY the c
 authoritative version, giving its printed authoritative_revision and page if revisions occur.
 If authority is unclear, record an ambiguity; never merge alternatives or assume last wins.
 Extract workshop name, estimate reference (not work order), ISO currency and the declared
-GROSS repair total before any insurance excess. Locate the printed gross total first.
-If there is no explicit total, declared_total MUST be null even when all lines are legible.
-Never return the sum of the lines as a substitute. Never substitute a subtotal, VAT share,
+GROSS repair total before any insurance excess.
+Before listing charges, find the actual number printed as the overall repair total.
+If none is printed, set declared_total to null and list the missing gross total in
+missing_information. For example, two priced rows followed by a note that the amount is
+pending have NO declared total. A tax inclusion note is not a total either.
+Never add the rows yourself. Never substitute a subtotal, VAT share,
 amount due or insurer balance. Repeated copies of the same total are one fact.
 Return one line per individual repair charge with its description and printed extended amount.
 Capture printed quantity and unit_price separately where shown. A row with hours and ONE

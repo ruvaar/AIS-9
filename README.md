@@ -78,8 +78,8 @@ python -s -m pytest -q -ra
 python -s scripts/run_integration_tests.py
 ```
 
-Optional Assessment evaluation requires the shared datasets in `data/`
-once available on main. Alternatively, add `--data-dir "D:/external/data"`
+Optional Assessment evaluation uses the shared datasets in `data/`.
+Alternatively, add `--data-dir "D:/external/data"`
 to point to an existing external data directory. Missing inputs are reported
 before Docker starts. Run each set separately:
 
@@ -95,8 +95,9 @@ Each command using the runner creates a new Compose project, waits for health
 checks and removes only its own containers, volumes and network in a finally
 block. No host ports or running development services are needed. Find JUnit
 and any evaluation results under `reports/ais9test-*/`. A failed comparison
-exits nonzero. Add `--case <claim-id>` to select one input, or `--interval 6`
-to space live calls by at least six seconds.
+exits nonzero. Repeat `--case` to rerun selected inputs in one project
+(e.g. `--dataset primary --live --case C015 --case C026`). Live cases start
+at least five seconds apart by default; adjust `--interval` for provider quotas.
 
 The existing `verify_api.py`, `verify_intake.py`, `verify_workers.py` and
 `verify_decision.py` are manual tools for a configured stack, not part of this
@@ -133,7 +134,7 @@ Policy, document and claim APIs and the three agents are implemented.
 The parallel workflow still needs to supply Assessment's `document_id` and Risk's
 `estimate_hash` (document metadata `sha256_hash`) and combine review flags before
 the DMN. Payout and notification workers are unfinished.
-Intake's current-status check still needs handling for historical claims.
+Intake accepts expired policies when the incident date was within the policy period.
 DMN escalates decisions when `needs_human_review` is true, missing or invalid.
 Automatic decisions require `needs_human_review=false` and the other rule conditions.
 The full workflow has not been verified.

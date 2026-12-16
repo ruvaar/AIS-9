@@ -15,6 +15,7 @@ MAX_PDF_BYTES = 10 * 1024 * 1024
 MAX_PAGES = 20
 MAX_TEXT_CHARS = 100_000
 MAX_PIXELS = 12_000_000
+OCR_DPI = 200
 EXTRACTION_SECONDS = 20
 TECHNICAL_ERRORS = {"OCR_UNAVAILABLE", "OCR_FAILED", "EXTRACTION_TIMEOUT", "BACKEND_UNAVAILABLE"}
 
@@ -43,16 +44,21 @@ def _ocr_page(content: bytes, index: int) -> str:
 
     with pymupdf.open(stream=content, filetype="pdf") as pdf:
         page = pdf[index]
-        scale = 200 / 72
+        scale = OCR_DPI / 72
         bounds = (page.rect * pymupdf.Matrix(scale, scale)).irect
         if bounds.width * bounds.height > MAX_PIXELS or max(bounds.width, bounds.height) > 10_000:
             raise OverflowError("Rendered page too large")
-        image = page.get_pixmap(dpi=200, colorspace=pymupdf.csGRAY).pil_image()
+        image = page.get_pixmap(dpi=OCR_DPI, colorspace=pymupdf.csGRAY).pil_image()
 
     if os.getenv("TESSERACT_CMD"):
         pytesseract.pytesseract.tesseract_cmd = os.environ["TESSERACT_CMD"]
     try:
-        return pytesseract.image_to_string(image, lang=os.getenv("OCR_LANGUAGE", "eng"), timeout=8).strip()
+        # Local Sauvola thresholding preserves faint digits and decimal separators
+        # on noisy scans without a second OCR pass.
+        return pytesseract.image_to_string(
+            image, lang=os.getenv("OCR_LANGUAGE", "eng"),
+            config=f"--dpi {OCR_DPI} -c thresholding_method=2", timeout=8,
+        ).strip()
     except pytesseract.TesseractNotFoundError as exc:
         raise FileNotFoundError from exc
     except pytesseract.TesseractError as exc:

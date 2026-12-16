@@ -25,9 +25,10 @@ See the [README](../README.md) for startup, upload and test commands.
   balance are cross-checks, not substitutes for gross. The deductible affects
   the insurer balance only. Unsupported tax bases, unprinted adjustments or
   different rounding conventions need human interpretation.
-* `declared_total` is the model's candidate. A numeric occurrence in the text
-  is necessary to accept a positive declared amount, but cannot prove the
-  amount's role. `declared_total_eur` and `calculated_total_eur` are diagnostic;
+* `declared_total` is the model's candidate. The declared amount, each line
+  amount and separately added VAT must each have a distinct numeric occurrence
+  in the text. This cannot prove a number's role or detect every omitted row.
+  `declared_total_eur` and `calculated_total_eur` are diagnostic;
   only `total_eur` is validated. It must be positive, within Claims'
   NUMERIC(10,2) range (max 99,999,999.99 EUR) and match exactly. Missing facts,
   ambiguous digits, suspicious instructions, confidence below 0.85 or a
@@ -36,6 +37,8 @@ See the [README](../README.md) for startup, upload and test commands.
 * Document problems complete the Assessment job with review required and no
   validated amount. Technical failures (including OCR infrastructure and
   exhausted model attempts) fail the job for bounded Zeebe retries/incident.
+  Within one job, transient provider status errors use bounded backoff;
+  permanent request errors skip additional model attempts.
 
 ## PDF limits and limitations
 
@@ -46,9 +49,10 @@ object covering at least half the page even with a digital header, PyMuPDF
 renders the whole page once for Tesseract instead of adding duplicate text.
 Small embedded scans, unusual reading orders, rotations, stamps and poor images
 can still hide or distort evidence. Readability does not imply accurate OCR.
-Docker includes English and Slovenian; set `OCR_LANGUAGE=eng+slv` if needed
-(default `eng`). For host OCR install Tesseract and the selected languages,
-and set `TESSERACT_CMD` if it is not on PATH.
+Compose defaults to English and Slovenian (`OCR_LANGUAGE=eng+slv`).
+For host OCR install Tesseract 5 and the selected languages (default `eng`
+without configuration), and set `TESSERACT_CMD` if it is not on PATH.
+Local Sauvola thresholding helps preserve decimal separators on noisy scans.
 
 Project safeguards, not insurance standards: 10 MiB per file and 20 pages
 limit input/work; 100,000 characters bound the evidence; 200 dpi grayscale,

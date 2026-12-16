@@ -2,7 +2,7 @@ import asyncio
 import json
 import logging
 import os
-from time import perf_counter
+from time import perf_counter, sleep
 
 import httpx
 from langchain_core.callbacks import BaseCallbackHandler
@@ -94,11 +94,14 @@ def extract_estimate(state: AssessmentState, runtime: Runtime[AssessmentMetrics]
     context = json.dumps({key: state[key] for key in ("claim_id", "document_id", "document_text")})
     # Send the JSON schema, then validate locally so the model callback receives
     # usage even if the response fails structured parsing.
-    output_schema = ExtractedEstimate.model_json_schema()
+    try:
+        extractor = get_llm().with_structured_output(ExtractedEstimate.model_json_schema(), strict=True)
+    except Exception:
+        return failure("assessment_extraction_failed", technical=True)
     retryable = False
     for attempt in range(3):
         try:
-            estimate = get_llm().with_structured_output(output_schema, strict=True).invoke([
+            estimate = extractor.invoke([
                 ("system", SYSTEM_RULES), ("human", context),
             ], config={"callbacks": [runtime.context]})
             return {"estimate": ExtractedEstimate.model_validate(estimate),
@@ -107,9 +110,13 @@ def extract_estimate(state: AssessmentState, runtime: Runtime[AssessmentMetrics]
             # Never log the prompt, document, model response or provider credentials.
             logger.warning("Assessment extraction attempt %d failed: %s (status %s)",
                            attempt + 1, type(exc).__name__, getattr(exc, "status_code", None))
-            retryable = isinstance(exc, (APIConnectionError, httpx.TransportError)) or (
-                isinstance(exc, APIStatusError) and (exc.status_code == 429 or exc.status_code >= 500)
-            )
+            retryable = isinstance(exc, (APIConnectionError, httpx.TransportError))
+            if isinstance(exc, APIStatusError):
+                retryable = exc.status_code in (408, 409, 429) or exc.status_code >= 500
+                if not retryable:
+                    break  # Authentication and invalid requests won't improve on repetition.
+                if attempt < 2:
+                    sleep((5 if exc.status_code == 429 else 1) * 2**attempt)
     return failure("assessment_extraction_failed", technical=True, retryable=retryable)
 
 

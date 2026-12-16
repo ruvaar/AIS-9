@@ -1,4 +1,5 @@
 """Deterministic checks. No network, model or graph dependencies."""
+from collections import Counter
 from decimal import Decimal, ROUND_HALF_UP
 import re
 
@@ -23,10 +24,26 @@ def money(value: str | None) -> Decimal | None:
     return Decimal(value.replace(",", "."))
 
 
-def printed_amount(text: str, amount: Decimal) -> bool:
-    """Reject an invented sum. Numeric evidence alone does not establish its role."""
+def check_printed_amounts(text: str, estimate: ExtractedEstimate, declared: Decimal | None,
+                          errors: list[str]) -> None:
+    """Each contribution and the declared total need distinct numeric evidence."""
     tokens = re.finditer(r"[-+]?[0-9]+(?:[ \u00a0\u202f][0-9]{3}\b)*(?:[.,][0-9]+)*", text)
-    return any(money(match.group()) == amount for match in tokens)
+    printed = Counter(money(match.group()) for match in tokens)
+
+    def require(amount: Decimal | None, error: str) -> None:
+        if amount is None:
+            return  # Missing or malformed values have their own validation errors.
+        if printed[amount]:
+            printed[amount] -= 1
+        else:
+            errors.append(error)
+
+    if declared is not None and 0 < declared <= MAX_TOTAL:
+        require(declared, "unverified_declared_total")
+    for index, item in enumerate(estimate.line_items, 1):
+        require(money(item.amount), f"line_{index}_unverified_amount")
+    if estimate.vat_mode == "added":
+        require(money(estimate.vat_amount), "unverified_added_vat")
 
 
 def line_sum(estimate: ExtractedEstimate, errors: list[str]) -> Decimal | None:
@@ -132,8 +149,8 @@ def validate_result(state: AssessmentState) -> dict:
             errors.append("invalid_declared_total")
     elif declared > MAX_TOTAL:
         errors.append("declared_total_out_of_range")
-    elif "document_text" in state and not printed_amount(state["document_text"], declared):
-        errors.append("unverified_declared_total")
+    if "document_text" in state:
+        check_printed_amounts(state["document_text"], estimate, declared, errors)
     if calculated is not None and calculated <= 0:
         errors.append("nonpositive_calculated_total")
     if calculated is not None and calculated > MAX_TOTAL:
