@@ -1,7 +1,7 @@
 from hashlib import sha256
 import logging
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 from typing import Annotated
 from uuid import uuid4
@@ -46,7 +46,8 @@ def upload_document(
         raise HTTPException(status_code=415, detail="Upload must be a PDF")
     if len(filename) > 255 or any(ord(char) < 32 or ord(char) == 127 for char in filename):
         raise HTTPException(status_code=400, detail="Invalid PDF filename")
-    if "\x00" in claim_id:
+    # Metadata and text retrieval use the claim ID as one URL path segment.
+    if claim_id in (".", "..") or "/" in claim_id or "\x00" in claim_id:
         raise HTTPException(status_code=422, detail="Invalid claim ID")
     if file.size is not None and file.size > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="PDF exceeds the upload size limit")
@@ -115,7 +116,8 @@ def get_document_content(
     document = _find_document(connection, claim_id, document_id)
     return FileResponse(
         document_path(document["storage_key"]), media_type=document["content_type"],
-        filename=document["original_filename"],
+        # Retain submitted metadata, but never suggest a client-side directory.
+        filename=PureWindowsPath(document["original_filename"]).name,
     )
 
 

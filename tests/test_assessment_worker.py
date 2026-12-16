@@ -168,6 +168,8 @@ def test_unexpected_agent_exception_fails_job(task, monkeypatch):
     {"total_eur": float("nan")}, {"total_eur": -1}, {"total_eur": None},
     {"assessment_needs_review": True}, {"validation_errors": ["missing_total"]},
     {"calculated_total_eur": 900}, {"assessment_failure_type": "document"},
+    {"total_eur": 0, "declared_total_eur": 0, "calculated_total_eur": 0},
+    {"assessment_suspicious_instructions": True},
 ])
 def test_inconsistent_success_never_completes_job(task, payload, monkeypatch, change):
     monkeypatch.setattr(assessment_worker, "run_assessment_agent", Mock(return_value=payload | change))

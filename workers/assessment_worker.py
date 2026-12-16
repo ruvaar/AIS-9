@@ -33,7 +33,8 @@ async def main():
             raise RuntimeError(f"Assessment technical failure: {result.assessment_error}")
         if result.validation_passed and (
             result.assessment_needs_review or result.validation_errors or result.assessment_error
-            or result.assessment_failure_type or result.total_eur is None
+            or result.assessment_failure_type or result.assessment_suspicious_instructions
+            or result.total_eur is None or result.total_eur <= 0
             or not (result.total_eur == result.declared_total_eur == result.calculated_total_eur)
         ):
             raise ValueError("Inconsistent assessment success result")

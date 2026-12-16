@@ -13,7 +13,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from agents.assessment_agent.agent import run_assessment_agent
+from agents.assessment_agent.agent import money, run_assessment_agent
 from agents.assessment_agent.schemas import AssessmentResult
 
 
@@ -31,16 +31,13 @@ def main():
         assert result.assessment_error is None, f"Technical/document retrieval failure: {result.assessment_error}"
         assert result.declared_total_eur == oracle["declared_total_eur"]
         assert result.calculated_total_eur == oracle["calculated_total_eur"]
-        assert [float(item.amount) for item in result.line_items] == oracle["line_amounts_eur"]
+        assert [money(item.amount) for item in result.line_items] == oracle["line_amounts_eur"]
         assert result.estimate_number == document_id and result.currency == "EUR"
         assert oracle["workshop"].removesuffix(" (fictional)") in (result.workshop_name or "")
         assert result.validation_passed == oracle["document_valid"], result.validation_errors
         assert result.assessment_needs_review == oracle["needs_human_review"]
         assert result.total_eur == (oracle["calculated_total_eur"] if oracle["document_valid"] else None)
-        if "INCORRECT_TOTAL" in document_id:
-            assert "declared_total_mismatch" in result.validation_errors
-        if "MISSING_TOTAL" in document_id:
-            assert "missing_declared_total" in result.validation_errors
+        assert {issue.lower() for issue in oracle["issues"]} <= set(result.validation_errors)
         print(f"PASS: {document_id}", flush=True)
 
 

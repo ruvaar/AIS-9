@@ -169,6 +169,7 @@ def test_upload_stores_original_bytes_and_supports_content_and_metadata(api, mon
     assert connection.execute.call_args.args[1] == (document_id, "C001")
     response = client.get(f"/documents/{document_id}/content", params={"claim_id": "C001"})
     assert response.status_code == 200 and response.content == payload
+    assert response.headers["content-disposition"] == 'attachment; filename="customer.pdf"'
 
 
 @pytest.mark.parametrize("filename,media,payload,claim,status", [
@@ -177,6 +178,8 @@ def test_upload_stores_original_bytes_and_supports_content_and_metadata(api, mon
     ("test.pdf", "application/pdf", b"", "C001", 400),
     ("test.pdf", "application/pdf", b"12345", "C001", 413),
     ("test.pdf", "application/pdf", b"pdf", " ", 422),
+    ("test.pdf", "application/pdf", b"pdf", "C001/other", 422),
+    ("test.pdf", "application/pdf", b"pdf", "..", 422),
 ])
 def test_invalid_upload_does_not_store_or_insert(api, monkeypatch, tmp_path, filename, media, payload, claim, status):
     client, connection = api
