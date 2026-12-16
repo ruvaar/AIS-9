@@ -28,6 +28,7 @@ class Claim(ClaimCreate):
 class ClaimDecisionUpdate(BaseModel):
     status: str = Field(min_length=1)
     decision: str = Field(min_length=1)
+    total_eur: float | None = Field(default=None, ge=0, allow_inf_nan=False)
 
 
 class ClaimHistory(BaseModel):

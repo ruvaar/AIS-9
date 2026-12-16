@@ -200,13 +200,15 @@ def update_claim_decision(
         """
         UPDATE claims.claims
         SET status = %s,
-            decision = %s
+            decision = %s,
+            total_eur = COALESCE(%s, total_eur)
         WHERE claim_id = %s
         RETURNING *
         """,
         (
             request.status,
             request.decision,
+            request.total_eur,
             claim_id,
         ),
     ).fetchone()

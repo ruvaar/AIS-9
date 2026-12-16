@@ -2,10 +2,12 @@ import psycopg
 from fastapi import Depends, FastAPI
 from fastapi.responses import JSONResponse
 
+from backend.claims.router import router as claims_router
 from backend.db import get_connection
 from backend.documents.router import router as documents_router
+from backend.notification.router import router as notification_router
+from backend.payment.router import router as payment_router
 from backend.policy.router import router as policy_router
-from backend.claims.router import router as claims_router
 
 app = FastAPI(
     title="AIS Group 9 Claims Backend",
@@ -16,6 +18,8 @@ app = FastAPI(
 app.include_router(policy_router)
 app.include_router(documents_router)
 app.include_router(claims_router)
+app.include_router(payment_router)
+app.include_router(notification_router)
 
 
 @app.exception_handler(psycopg.Error)

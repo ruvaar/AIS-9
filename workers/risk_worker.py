@@ -13,14 +13,7 @@ from agents.risk_agent.agent import run_risk_agent
 logger = logging.getLogger(__name__)
 
 
-async def main():
-
-    channel = create_insecure_channel(
-        grpc_address=os.getenv("ZEEBE_ADDRESS", "localhost:26500")
-    )
-
-    worker = ZeebeWorker(channel)
-
+def register(worker: ZeebeWorker) -> None:
     @worker.task(task_type="risk-agent", timeout_ms=120_000)
     async def risk_agent(
         claim_id: str,
@@ -75,6 +68,11 @@ async def main():
 
         return variables
 
+
+async def main():
+    channel = create_insecure_channel(grpc_address=os.getenv("ZEEBE_ADDRESS", "localhost:26500"))
+    worker = ZeebeWorker(channel)
+    register(worker)
     logger.info("Risk worker started.")
     logger.info("Waiting for risk-agent jobs...")
 

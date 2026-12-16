@@ -5,13 +5,8 @@ import httpx
 from pyzeebe import ZeebeWorker, create_insecure_channel
 
 
-async def main():
+def register(worker: ZeebeWorker) -> None:
     backend_url = os.getenv("BACKEND_URL", "http://localhost:8001").rstrip("/")
-    channel = create_insecure_channel(
-        grpc_address=os.getenv("ZEEBE_ADDRESS", "localhost:26500")
-    )
-
-    worker = ZeebeWorker(channel)
 
     @worker.task(task_type="verify-policy")
     async def verify_policy(
@@ -42,6 +37,11 @@ async def main():
             "policy_exists": result["exists"]
         }
 
+
+async def main():
+    channel = create_insecure_channel(grpc_address=os.getenv("ZEEBE_ADDRESS", "localhost:26500"))
+    worker = ZeebeWorker(channel)
+    register(worker)
     print("Policy worker started.")
     print("Waiting for verify-policy jobs...")
 
