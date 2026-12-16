@@ -5,8 +5,21 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from backend.documents.schemas import DocumentMetadata
-from mcp_server.data_source import fetch_claim_document_meta, fetch_policy, fetch_estimate_text, search_terms
-from mcp_server.schemas import PolicyDetails, PolicyTermsSearchResult, EstimateTextResult
+from mcp_server.data_source import (
+    fetch_claim_document_meta,
+    fetch_estimate_text,
+    fetch_policy,
+    search_terms,
+    fetch_claim_history,
+    fetch_duplicate_estimate,
+)
+from mcp_server.schemas import (
+    EstimateTextResult,
+    PolicyDetails,
+    PolicyTermsSearchResult,
+    ClaimHistoryResult,
+    DuplicateCheckResult,
+)
 
 
 mcp = FastMCP(
@@ -36,6 +49,30 @@ def search_policy_terms(
 ) -> PolicyTermsSearchResult:
     """Retrieve relevant policy clauses without modifying policy terms."""
     return PolicyTermsSearchResult(matches=search_terms(query, coverage_type, top_k))
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_claim_history(
+    policy_id: Annotated[str, Field(min_length=1)],
+) -> ClaimHistoryResult:
+    """Retrieve previous claims and claim frequency for a policy."""
+    history = fetch_claim_history(policy_id)
+    return ClaimHistoryResult.model_validate(history)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def check_duplicate_estimate(
+    claim_id: Annotated[str, Field(min_length=1)],
+    estimate_hash: Annotated[
+        str, Field(pattern=r"^[a-fA-F0-9]{64}$")
+    ],
+) -> DuplicateCheckResult:
+    """Check whether a repair estimate was used in another claim."""
+    result = fetch_duplicate_estimate(
+        claim_id,
+        estimate_hash,
+    )
+    return DuplicateCheckResult.model_validate(result)
 
 
 @mcp.tool(annotations=READ_ONLY)

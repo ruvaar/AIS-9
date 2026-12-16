@@ -1,7 +1,8 @@
 # AIS-9 — Car Insurance Claims
 
 University project with a Camunda 8 workflow, FastAPI backend, PostgreSQL/pgvector,
-and a LangGraph Intake Agent using read-only MCP tools. All data is synthetic.
+and LangGraph Intake, Assessment and Risk agents using six read-only MCP tools.
+All data is synthetic.
 [Architecture](docs/architecture.svg); process models and screenshots are in `camunda/`.
 
 ## Setup
@@ -22,6 +23,13 @@ for your provider. Backend docs:
 <http://localhost:8001/docs>. PostgreSQL: `localhost:5433`, database/user `ais`,
 default password `ais_local_only`. SQL seeds run when the database volume is first created.
 
+For an existing policy database, apply the document and claim scripts in place
+after Compose starts. They preserve existing records; keep the volume.
+
+```powershell
+docker compose exec -T db sh -c 'for f in /docker-entrypoint-initdb.d/0[34]_*.sql; do psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f "$f" || exit 1; done'
+```
+
 Start Camunda separately with Zeebe on `localhost:26500`. Run each command
 in a separate terminal:
 
@@ -29,6 +37,8 @@ in a separate terminal:
 python -s -m mcp_server.server
 python -s -m workers.policy_worker
 python -s -m workers.intake_worker
+python -s -m workers.assessment_worker
+python -s -m workers.risk_worker
 ```
 
 To deploy the full process, use Camunda Modeler with endpoint
@@ -38,19 +48,20 @@ To deploy the full process, use Camunda Modeler with endpoint
 MCP listens at <http://localhost:8000/mcp>. Policies come from the backend
 (`POL001`–`POL006`); terms come from `data/insurance_terms.pdf`.
 PDF article embeddings are cached in memory; restart MCP after changing the PDF
-or embedding settings. The PDF is used for CASCO policies. Retrieval and intake
-call the configured model provider.
+or embedding settings. The PDF is used for CASCO policies. Retrieval and all
+three agents call the configured model provider.
 
 ## Tests
 
 ```powershell
-# Offline tests
+# Offline by default; set $env:RUN_DOCUMENTS_DB_TESTS='1' to include seeded PostgreSQL
 python -s -m pytest -q -ra
 # Live backend checks: requires the running Compose stack
 python -s scripts/verify_api.py
 # Live policy + PDF + agent checks: requires backend, MCP and model access
 python -s scripts/verify_intake.py
-# Live worker checks: requires Camunda, backend, MCP, both workers and model access
+python -s scripts/verify_assessment.py
+# Live worker checks: requires Camunda, backend, MCP, policy/intake workers and model access
 # Deploys the current DMN and two test processes automatically
 python -s scripts/verify_workers.py
 # DMN checks: run after verify_workers.py or deploy the DMN in Modeler
@@ -59,9 +70,10 @@ python -s scripts/verify_decision.py
 
 ## Status
 
-Policy lookup, incident-date validation and MCP retrieval over the terms PDF are
-implemented. Policy/intake workers and the DMN have passed live Camunda checks.
-Claims/document APIs and assessment, risk, payout and notification workers are unfinished.
+Policy, document and claim APIs and the three agents are implemented.
+The parallel workflow still needs to supply Assessment's `document_id` and Risk's
+`estimate_hash` (document metadata `sha256_hash`) and combine review flags before
+the DMN. Payout and notification workers are unfinished.
 Intake's current-status check still needs handling for historical claims.
 DMN escalates decisions when `needs_human_review` is true, missing or invalid.
 Automatic decisions require `needs_human_review=false` and the other rule conditions.
