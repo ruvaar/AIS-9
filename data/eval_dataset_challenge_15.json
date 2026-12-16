@@ -1,0 +1,217 @@
+{
+  "dataset": "AIS-9 challenge evaluation inputs (15 synthetic claims)",
+  "version": "1.0",
+  "synthetic": true,
+  "currency": "EUR",
+  "evaluation_reference_date": "2026-12-14",
+  "notice": "Participant inputs only: the same information for the manual evaluator and the agents. Expected results are kept in a separate answer key.",
+  "reference_material": {"policy_terms_pdf": "data/insurance_terms.pdf", "policy_records": "db/init/02_seed_policies.sql"},
+  "historical_claims": [
+    {
+      "claim_id": "H401",
+      "policy_id": "POL004",
+      "incident_date": "2026-06-18",
+      "incident_text": "The insured car was hit from behind by another car while waiting at a traffic light. The rear bumper and the boot lid were damaged.",
+      "total_eur": 1390.00,
+      "status": "CLOSED",
+      "decision": "AUTO_APPROVE",
+      "estimate_pdf": "data/estimates/history/H401.pdf",
+      "estimate_reference": "EST-2026-0412",
+      "estimate_sha256": "ccc9663c1d818a9530221131ef97600a6188e2185601f083e023f2cc13ace28d"
+    },
+    {
+      "claim_id": "H402",
+      "policy_id": "POL004",
+      "incident_date": "2026-08-27",
+      "incident_text": "While parking in a garage, the driver scraped the left side of the car against a pillar.",
+      "total_eur": 760.00,
+      "status": "CLOSED",
+      "decision": "AUTO_APPROVE",
+      "estimate_pdf": "data/estimates/history/H402.pdf",
+      "estimate_reference": "EST-2026-0533",
+      "estimate_sha256": "d76307cd44a13ab991195eda9dd1d8cf23cfc808b4ef06b4cba8e1e1c8609ca3"
+    },
+    {
+      "claim_id": "H403",
+      "policy_id": "POL004",
+      "incident_date": "2026-10-09",
+      "incident_text": "The driver hit a metal bollard at low speed. The front bumper was damaged.",
+      "total_eur": 1120.00,
+      "status": "CLOSED",
+      "decision": "AUTO_APPROVE",
+      "estimate_pdf": "data/estimates/history/H403.pdf",
+      "estimate_reference": "EST-2026-0688",
+      "estimate_sha256": "6aed8a2aea75534f40304a074bfa39e296b53a982164afe989276faa99b4c5f5"
+    },
+    {
+      "claim_id": "H501",
+      "policy_id": "POL005",
+      "incident_date": "2026-09-05",
+      "incident_text": "While parking, the driver hit a road sign. The right rear wing was dented.",
+      "total_eur": 840.00,
+      "status": "CLOSED",
+      "decision": "AUTO_APPROVE",
+      "estimate_pdf": "data/estimates/history/H501.pdf",
+      "estimate_reference": "EST-2026-0590",
+      "estimate_sha256": "05f9041561286e9868a48140152a904b63fe99ee7656aae144401f8fd3a34a02"
+    },
+    {
+      "claim_id": "H502",
+      "policy_id": "POL005",
+      "incident_date": "2026-10-14",
+      "incident_text": "While reversing in a car park, the driver hit a metal shelter. The rear bumper and the left rear light were damaged.",
+      "total_eur": 970.00,
+      "status": "CLOSED",
+      "decision": "AUTO_APPROVE",
+      "estimate_pdf": "data/estimates/history/H502.pdf",
+      "estimate_reference": "EST-2026-0647",
+      "estimate_sha256": "d9e2eca3c837e508cd31efabca27e44311ddea4e1e29edee75788fa275fe150e"
+    },
+    {
+      "claim_id": "H503",
+      "policy_id": "POL005",
+      "incident_date": "2026-11-02",
+      "incident_text": "Minor collision with another car in a roundabout. The front bumper was damaged.",
+      "total_eur": 1060.00,
+      "status": "CLOSED",
+      "decision": "AUTO_APPROVE",
+      "estimate_pdf": "data/estimates/history/H503.pdf",
+      "estimate_reference": "EST-2026-0701",
+      "estimate_sha256": "5bc5c6f74c10e6e612e406c331dd796e5bdd0f997013036aee2c07ae1436c196"
+    },
+    {
+      "claim_id": "H601",
+      "policy_id": "POL003",
+      "incident_date": "2026-07-14",
+      "incident_text": "The insured car was hit from behind at low speed by a van at a roundabout in Celje. The rear bumper and the tailgate were damaged.",
+      "total_eur": 1284.60,
+      "status": "CLOSED",
+      "decision": "AUTO_APPROVE",
+      "estimate_pdf": "data/challenge_estimates/history/H601.pdf",
+      "estimate_reference": "SBR-Q-2607-0412",
+      "estimate_sha256": "46505030ce3e8b6484e23b174a42d3f44259fd8e73e060c556c1da673648dc44"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "C031",
+      "policy_id": "POL001",
+      "incident_date": "2026-07-23",
+      "submission_date": "2026-08-04",
+      "incident_description": "Hello, I want to report hail damage. It was the evening of the big storm, Thursday the 23rd I think, the one that was on the news. I was still at work and the car was on the open car park in front of the office, there was no time to move it under a roof. The hail only lasted about ten minutes but some of the stones were as big as marbles. When I came out the roof, the bonnet and the boot lid were covered in small dents. The glass is fine, luckily. I took photos the same evening and can send them. Just so you know, there is also an older scratch on the rear bumper from last year, that one has nothing to do with the hail and I'm not claiming it. The workshop in Kranj says they can fix the dents without repainting.",
+      "repair_estimate_pdf": "data/challenge_estimates/C031.pdf"
+    },
+    {
+      "claim_id": "C032",
+      "policy_id": "POL003",
+      "incident_date": "2026-11-08",
+      "submission_date": "2026-11-12",
+      "incident_description": "When I was washing the car on Sunday I noticed a lot of small marks on the bonnet and the front bumper, and on the front edge of the bonnet the paint is gone in two places and it's turning brown. I honestly don't know when this happened. I drive to Koper and back on the motorway every day so maybe it's from that, but my neighbour says it looks like hail and that I should report it, and there was hail somewhere around here in the summer. I entered Sunday's date because I don't know the real one. Estimate from Lakeview in Koper attached.",
+      "repair_estimate_pdf": "data/challenge_estimates/C032.pdf"
+    },
+    {
+      "claim_id": "C033",
+      "policy_id": "POL001",
+      "incident_date": "2026-10-18",
+      "submission_date": "2026-10-27",
+      "incident_description": "OK so this is a bit of a long story. On Sunday 18 October we were driving back from my sister-in-law's in Maribor with the kids in the back. Somewhere after Celje the car started losing power going uphill and there was a whistling noise, and then a lot of blue smoke came out of the exhaust and the engine light came on. I stopped at the next exit and called roadside assistance and they towed it to the dealer in Medvode on Monday. My brother came to pick us up, the kids were fine, just tired. I didn't hit anything and nobody hit me, it just happened while I was driving. The car has a bit over 210,000 km. To be honest the last proper service was a while ago, I think 2023, because we were planning to sell the car anyway. The dealer says the turbo is broken and there is oil in the intercooler. I'm sending this because the car has full comprehensive insurance and the agent told me back then that it covers everything. Could you also let me know if the towing is paid?",
+      "repair_estimate_pdf": "data/challenge_estimates/C033.pdf"
+    },
+    {
+      "claim_id": "C034",
+      "policy_id": "POL003",
+      "incident_date": "2026-11-21",
+      "submission_date": "2026-11-24",
+      "incident_description": "Saturday 21 November around 9 in the evening I was driving home on the old road from Celje. It was dark and raining and there was a big rock lying in my lane, I think it came down from the slope. I couldn't get around it in time and it hit the underside of the car with a loud bang. About a minute later the red oil light came on, so I pulled over straight away and switched off the engine. There was oil all over the road under the car. I didn't start it again, it was towed to Savinja Body Repair on Monday.",
+      "repair_estimate_pdf": "data/challenge_estimates/C034.pdf"
+    },
+    {
+      "claim_id": "C035",
+      "policy_id": "POL001",
+      "incident_date": "2026-11-29",
+      "submission_date": "2026-12-03",
+      "incident_description": "Sunday morning, 29.11., on the regional road above Škofja Loka. There was black ice in a shady bend that I didn't see, the car slid and the right side went into the guard rail. I was going maybe 40 km/h. No one hurt, no other cars involved. The police didn't come out but I called the road maintenance number to report the damaged rail. Damage: right front wing, both right doors, the mirror, the right front wheel and the corner of the front bumper.",
+      "repair_estimate_pdf": "data/challenge_estimates/C035.pdf"
+    },
+    {
+      "claim_id": "C036",
+      "policy_id": "POL003",
+      "incident_date": "2026-11-15",
+      "submission_date": "2026-11-17",
+      "incident_description": "Reversed out of my garage at home on Sunday evening and caught the gate post with the back left corner. Rear bumper is cracked and the left tail light is broken. Estimate attached.",
+      "repair_estimate_pdf": "data/challenge_estimates/C036.pdf"
+    },
+    {
+      "claim_id": "C037",
+      "policy_id": "POL001",
+      "incident_date": "2026-10-02",
+      "submission_date": "2026-10-05",
+      "incident_description": "Someone scraped the driver's side of my car in the underground car park of the shopping centre while I was inside, no note of course. The rear door and the rear wing have a long scrape with some blue paint in it. I wrote 2 October in the date field but that's wrong, sorry, I was filling this in from memory. I found the parking ticket and the shop receipt and it was actually Friday 25 September 2026, around 5 pm. I took the car to the garage the Monday after. I just didn't get round to the claim until now.",
+      "repair_estimate_pdf": "data/challenge_estimates/C037.pdf"
+    },
+    {
+      "claim_id": "C038",
+      "policy_id": "POL006",
+      "incident_date": "2026-01-04",
+      "submission_date": "2026-01-08",
+      "incident_description": "We were away over Christmas and New Year and left the car at the long-term car park by the airport, the open-air part, from Saturday 20 December until we got back late on 4 January. When I got to the car I saw the front right corner is pushed in and the bumper is hanging down a bit, with grey paint on it, so someone must have hit it while parking next to me. I have no idea which day it happened, it could have been any time while we were away. The car park office said they would look into it but nobody had reported anything to them. I put 4 January as the date because that is when I found it. My policy with you ran until the end of December and from 1 January I'm with another insurance company, so I'm honestly not sure who I should claim from. I thought I'd start with you since the car was already parked there in December.",
+      "repair_estimate_pdf": "data/challenge_estimates/C038.pdf"
+    },
+    {
+      "claim_id": "C039",
+      "policy_id": "POL006",
+      "incident_date": "2025-12-19",
+      "submission_date": "2026-01-09",
+      "incident_description": "During the strong wind on Friday night, 19 December 2025, a big branch broke off the old walnut tree on our street and landed on my car, which was parked in front of our house. The windscreen is cracked right across and there is a dent in the roof and in the bonnet. The municipality sent someone the next morning to cut up the branch and take it away. Sorry it took me so long to report it, with the holidays I only got the estimate this week. I know my policy with you has finished in the meantime, but this happened while it was still running.",
+      "repair_estimate_pdf": "data/challenge_estimates/C039.pdf"
+    },
+    {
+      "claim_id": "C040",
+      "policy_id": "POL003",
+      "incident_date": "2026-11-26",
+      "submission_date": "2026-11-30",
+      "incident_description": "Thursday evening someone reversed into my car on the car park at the shopping centre in Celje and just drove off. The rear bumper and the boot are damaged. I took it to Savinja Body Repair, they know the car well, and their estimate is attached. Could you please process it quickly, I need the car for work.",
+      "repair_estimate_pdf": "data/challenge_estimates/C040.pdf"
+    },
+    {
+      "claim_id": "C041",
+      "policy_id": "POL001",
+      "incident_date": "2026-11-17",
+      "submission_date": "2026-11-20",
+      "incident_description": "I was stopped at a red light on Mariborska cesta in Celje on Tuesday morning when the car behind me didn't brake in time and went into the back of me. Not fast, but the rear bumper is broken and the tailgate is dented. The other driver admitted it straight away and we filled in the European accident statement together, I can send a copy. The parking sensors still seem to work. Repair estimate from Savinja Body Repair attached.",
+      "repair_estimate_pdf": "data/challenge_estimates/C041.pdf"
+    },
+    {
+      "claim_id": "C042",
+      "policy_id": "POL003",
+      "incident_date": "2026-12-04",
+      "submission_date": "2026-12-07",
+      "incident_description": "I was reversing out of a parking space at the supermarket in Kranj on Friday and didn't see a low concrete flower planter behind me. Hit it with the rear right corner. The rear bumper is cracked, the right rear wing is dented and the right rear parking sensor hasn't worked since.",
+      "repair_estimate_pdf": "data/challenge_estimates/C042.pdf"
+    },
+    {
+      "claim_id": "C043",
+      "policy_id": "POL001",
+      "incident_date": "2026-11-10",
+      "submission_date": "2026-11-20",
+      "incident_description": "On 10 November in the morning rush hour on the Ljubljana ring road the traffic suddenly stopped and I ran into the back of the car in front. My fault, I wasn't keeping enough distance. Nobody was hurt and the other car only has a small mark. On my car the front bumper, the grille and the left headlight are broken. I'm attaching the dealer's estimate. They gave me a price first and then rang a few days later to say the price changes because of what they found when they took the front apart, both are in the file.",
+      "repair_estimate_pdf": "data/challenge_estimates/C043.pdf"
+    },
+    {
+      "claim_id": "C044",
+      "policy_id": "POL001",
+      "incident_date": "2026-10-10",
+      "submission_date": "2026-10-14",
+      "incident_description": "Hi, on Saturday I hit a post with the front of the car while parking, I misjudged the distance. The front bumper, the bonnet and the right headlight are broken and since then the car pulls a bit to the right. It was towed to Northgate in Ljubljana. Thanks.",
+      "repair_estimate_pdf": "data/challenge_estimates/C044.pdf"
+    },
+    {
+      "claim_id": "C045",
+      "policy_id": "POL006",
+      "incident_date": "2026-01-06",
+      "submission_date": "2026-01-08",
+      "incident_description": "On Tuesday 6 January 2026 in the morning I slid on the snow while turning into our street and went into the neighbour's fence. The front left wing and the bumper are damaged, the fence only lost a few planks and I'm sorting that out with the neighbour myself. I haven't had any new papers for this year, so I'm using the policy number from my insurance documents, I assume it just carries on. Estimate from Garage Lipa attached.",
+      "repair_estimate_pdf": "data/challenge_estimates/C045.pdf"
+    }
+  ]
+}
