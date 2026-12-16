@@ -18,8 +18,12 @@ services:
       retries: 12
   backend:
     build: .
+    volumes:
+      - ./data/uploads:/app/data/uploads
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-ais}:${POSTGRES_PASSWORD:-ais_local_only}@db:5432/${POSTGRES_DB:-ais}
+      DOCUMENT_STORAGE_DIR: /app/data/uploads
+      OCR_LANGUAGE: ${OCR_LANGUAGE:-eng+slv}
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8001}:8001"
     depends_on:

@@ -2,6 +2,8 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, Field
 
+from backend.documents.schemas import DocumentText
+
 
 class PolicyDetails(BaseModel):
     found: bool
@@ -22,6 +24,11 @@ class PolicyClause(BaseModel):
 
 class PolicyTermsSearchResult(BaseModel):
     matches: list[PolicyClause]
+
+
+class EstimateTextResult(DocumentText):
+    retryable: bool = False
+
 
 class ClaimHistoryItem(BaseModel):
     claim_id: str

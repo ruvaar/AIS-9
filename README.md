@@ -1,7 +1,8 @@
 # AIS-9 — Car Insurance Claims
 
 University project with a Camunda 8 workflow, FastAPI backend, PostgreSQL/pgvector,
-and a LangGraph Intake Agent using read-only MCP tools. All data is synthetic.
+and LangGraph Intake, Assessment and Risk agents using six read-only MCP tools.
+All data is synthetic.
 [Architecture](docs/architecture.svg); process models and screenshots are in `camunda/`.
 
 ## Setup
@@ -20,7 +21,15 @@ docker compose up -d --build
 Set `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` and `EMBEDDING_MODEL` in `.env`
 for your provider. Backend docs:
 <http://localhost:8001/docs>. PostgreSQL: `localhost:5433`, database/user `ais`,
-default password `ais_local_only`. SQL seeds run when the database volume is first created.
+default password `ais_local_only`. The initial volume has sample policies and
+business history but **no repair estimates**. API use does not require Camunda or an LLM.
+
+For an existing policy database, apply the document and claim scripts in place
+after Compose starts. They preserve existing records; keep the volume.
+
+```powershell
+docker compose exec -T db sh -c 'for f in /docker-entrypoint-initdb.d/0[34]_*.sql; do psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f "$f" || exit 1; done'
+```
 
 Start Camunda separately with Zeebe on `localhost:26500`. Run each command
 in a separate terminal:
@@ -29,6 +38,8 @@ in a separate terminal:
 python -s -m mcp_server.server
 python -s -m workers.policy_worker
 python -s -m workers.intake_worker
+python -s -m workers.assessment_worker
+python -s -m workers.risk_worker
 ```
 
 To deploy the full process, use Camunda Modeler with endpoint
@@ -38,23 +49,67 @@ To deploy the full process, use Camunda Modeler with endpoint
 MCP listens at <http://localhost:8000/mcp>. Policies come from the backend
 (`POL001`–`POL006`); terms come from `data/insurance_terms.pdf`.
 PDF article embeddings are cached in memory; restart MCP after changing the PDF
-or embedding settings. The PDF is used for CASCO policies. Retrieval and intake
-call the configured model provider.
+or embedding settings. The PDF is used for CASCO policies. Retrieval and all
+three agents call the configured model provider.
+
+## Submit a repair estimate
+
+Use the upload form in Swagger or submit an actual PDF in PowerShell:
+
+```powershell
+$doc = curl.exe -fsS -F 'claim_id=demo-1' -F 'file=@estimate.pdf;type=application/pdf' http://localhost:8001/documents/upload | ConvertFrom-Json
+Invoke-RestMethod "http://localhost:8001/documents/demo-1/text?document_id=$($doc.document_id)"
+# With MCP running, read the same document without calling a model:
+python -s scripts/verify_repair_estimate.py demo-1 $doc.document_id
+```
+
+Keep the returned `document_id` for Assessment and `sha256_hash` for Risk.
+Compose persists the original file in `./data/uploads`; a host backend defaults
+to the same folder (`DOCUMENT_STORAGE_DIR`). PostgreSQL stores metadata and
+successful text extraction. See [Document processing](docs/assessment.md)
+for existing installations, OCR settings, limits, validation and evaluation rules.
 
 ## Tests
 
 ```powershell
-# Offline tests
+# Offline, no Docker, model key or installed Tesseract required
 python -s -m pytest -q -ra
-# Live backend checks: requires the running Compose stack
-python -s scripts/verify_api.py
-# Live policy + PDF + agent checks: requires backend, MCP and model access
-python -s scripts/verify_intake.py
-# Live worker checks: requires Camunda, backend, MCP, both workers and model access
-# Deploys the current DMN and two test processes automatically
-python -s scripts/verify_workers.py
-# DMN checks: run after verify_workers.py or deploy the DMN in Modeler
-python -s scripts/verify_decision.py
+# Isolated PostgreSQL + API + MCP, no model calls or evaluation files
+python -s scripts/run_integration_tests.py
+```
+
+Optional Assessment evaluation uses the shared datasets in `data/`.
+Alternatively, add `--data-dir "D:/external/data"`
+to point to an existing external data directory. Missing inputs are reported
+before Docker starts. Run each set separately:
+
+```powershell
+python -s scripts/run_integration_tests.py --dataset primary
+python -s scripts/run_integration_tests.py --dataset challenge
+# Opt-in live Assessment, using configured credentials (billable)
+python -s scripts/run_integration_tests.py --live --dataset primary
+python -s scripts/run_integration_tests.py --live --dataset challenge
+```
+
+Each command using the runner creates a new Compose project, waits for health
+checks and removes only its own containers, volumes and network in a finally
+block. No host ports or running development services are needed. Find JUnit
+and any evaluation results under `reports/ais9test-*/`. A failed comparison
+exits nonzero. Repeat `--case` to rerun selected inputs in one project
+(e.g. `--dataset primary --live --case C015 --case C026`). Live cases start
+at least five seconds apart by default; adjust `--interval` for provider quotas.
+
+The existing `verify_api.py`, `verify_intake.py`, `verify_workers.py` and
+`verify_decision.py` are manual tools for a configured stack, not part of this
+runner. The worker check deploys processes and creates instances. Do not run
+it as an automated test against the normal environment.
+
+```powershell
+# Manual smoke checks only, on a dedicated local stack
+python -s scripts/verify_api.py       # backend
+python -s scripts/verify_intake.py    # backend, MCP and model access
+python -s scripts/verify_workers.py   # also Camunda and policy/intake workers
+python -s scripts/verify_decision.py  # after DMN deployment
 ```
 
 ## Evaluation data
@@ -75,10 +130,11 @@ manual session, [docs/as_is_challenge_session.md](docs/as_is_challenge_session.m
 
 ## Status
 
-Policy lookup, incident-date validation and MCP retrieval over the terms PDF are
-implemented. Policy/intake workers and the DMN have passed live Camunda checks.
-Claims/document APIs and assessment, risk, payout and notification workers are unfinished.
-Intake's current-status check still needs handling for historical claims.
+Policy, document and claim APIs and the three agents are implemented.
+The parallel workflow still needs to supply Assessment's `document_id` and Risk's
+`estimate_hash` (document metadata `sha256_hash`) and combine review flags before
+the DMN. Payout and notification workers are unfinished.
+Intake accepts expired policies when the incident date was within the policy period.
 DMN escalates decisions when `needs_human_review` is true, missing or invalid.
 Automatic decisions require `needs_human_review=false` and the other rule conditions.
 The full workflow has not been verified.

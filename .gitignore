@@ -12,3 +12,7 @@ htmlcov/
 *.log
 .idea/
 .vscode/
+AGENTS.md
+/data/uploads/
+/logs/
+/reports/
