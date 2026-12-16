@@ -32,6 +32,12 @@
     <bpmn:serviceTask id="Activity_0cd2c9h" name="Verify policy validity">
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="verify-policy" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:output source="=policy_active" target="policy_active" />
+          <zeebe:output source="=policy_reason" target="policy_reason" />
+          <zeebe:output source="=policy_exists" target="policy_exists" />
+          <zeebe:output source="=if policy_active = false then &quot;AUTO_REJECT&quot; else null" target="decision" />
+        </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_16b44ww</bpmn:incoming>
       <bpmn:outgoing>Flow_14w8j9p</bpmn:outgoing>
@@ -87,6 +93,9 @@
     <bpmn:businessRuleTask id="Activity_13r592c" name="Evaluate claim decision (DMN)">
       <bpmn:extensionElements>
         <zeebe:calledDecision decisionId="claim-decision" resultVariable="decision" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=intake_needs_review = true or assessment_needs_review = true or risk_needs_review = true or validation_passed = false or total_eur = null or total_eur &lt;= 0" target="needs_human_review" />
+        </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_07zwale</bpmn:incoming>
       <bpmn:outgoing>Flow_0nwegz9</bpmn:outgoing>
@@ -114,6 +123,11 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="claim-review" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=false" target="approved" />
+          <zeebe:output source="=approved = true" target="approved" />
+          <zeebe:output source="=if approved = true then &quot;MANUAL_APPROVE&quot; else &quot;MANUAL_REJECT&quot;" target="decision" />
+        </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1dh040x</bpmn:incoming>
       <bpmn:outgoing>Flow_0fump1g</bpmn:outgoing>

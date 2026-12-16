@@ -1,4 +1,5 @@
 import asyncio
+import json
 from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
@@ -6,14 +7,28 @@ from unittest.mock import AsyncMock, Mock
 import xml.etree.ElementTree as ET
 
 import pytest
+from pyzeebe import ZeebeTaskRouter
 
 from agents.intake_agent import agent
 from agents.intake_agent.schemas import IntakeDecision
-from workers import intake_worker, policy_worker
+from workers import assessment_worker, intake_worker, notification_worker, payout_worker, policy_worker, risk_worker
 
 
 ROOT = Path(__file__).resolve().parents[1]
 DMN = {"d": "https://www.omg.org/spec/DMN/20191111/MODEL/"}
+BPMN = {"b": "http://www.omg.org/spec/BPMN/20100524/MODEL", "z": "http://camunda.org/schema/zeebe/1.0"}
+
+
+@pytest.fixture(scope="module")
+def workflow():
+    return ET.parse(ROOT / "camunda/to-be.bpmn")
+
+
+def service_task_types(workflow):
+    return {
+        task.attrib["id"]: task.find("b:extensionElements/z:taskDefinition", BPMN).attrib["type"]
+        for task in workflow.findall(".//b:serviceTask", BPMN)
+    }
 
 
 def decision_table():
@@ -51,20 +66,88 @@ def test_automatic_rules_require_explicit_false_and_fallback_is_review():
         if output in ('"AUTO_APPROVE"', '"AUTO_REJECT"'):
             automatic.append(output)
             assert entries(rule)[review] == "false"
+        if output == '"AUTO_APPROVE"':
+            assert entries(rule)[expressions.index("total_eur")] == "(0..2000]"
     assert set(automatic) == {'"AUTO_APPROVE"', '"AUTO_REJECT"'}
     assert all(value == "-" for value in entries(rules[-1]))
     assert rules[-1].findtext("d:outputEntry/d:text", namespaces=DMN) == '"ESCALATE_ADJUSTER"'
 
 
-def test_escalation_still_routes_to_the_existing_review_form():
-    ns = {"b": "http://www.omg.org/spec/BPMN/20100524/MODEL", "z": "http://camunda.org/schema/zeebe/1.0"}
-    process = ET.parse(ROOT / "camunda/to-be.bpmn")
-    decision = process.find(".//z:calledDecision", ns)
+def test_six_bpmn_job_types_match_registered_workers(workflow):
+    router = ZeebeTaskRouter()
+    for module in (policy_worker, intake_worker, assessment_worker, risk_worker, payout_worker, notification_worker):
+        module.register(router)
+    assert sorted(service_task_types(workflow).values()) == sorted(task.type for task in router.tasks)
+    assert len(router.tasks) == 6
+
+
+def test_parallel_results_are_aggregated_in_the_dmn_input_mapping(workflow):
+    task = workflow.find(".//b:businessRuleTask", BPMN)
+    decision = task.find("b:extensionElements/z:calledDecision", BPMN)
     assert decision.attrib == {"decisionId": "claim-decision", "resultVariable": "decision"}
-    flow = next(flow for flow in process.findall(".//b:sequenceFlow", ns)
-                if flow.findtext("b:conditionExpression", namespaces=ns) == '=decision = "ESCALATE_ADJUSTER"')
-    task = process.find(f".//b:userTask[@id='{flow.attrib['targetRef']}']", ns)
-    assert task.find(".//z:formDefinition", ns).attrib["formId"] == "claim-review"
+    mapping = task.find("b:extensionElements/z:ioMapping/z:input[@target='needs_human_review']", BPMN)
+    assert mapping.attrib["source"] == (
+        "=intake_needs_review = true or assessment_needs_review = true or risk_needs_review = true "
+        "or validation_passed = false or total_eur = null or total_eur <= 0"
+    )
+
+    flows = workflow.findall(".//b:sequenceFlow", BPMN)
+    join_id = next(flow.attrib["sourceRef"] for flow in flows if flow.attrib["targetRef"] == task.attrib["id"])
+    assert workflow.find(f".//b:parallelGateway[@id='{join_id}']", BPMN) is not None
+    jobs = service_task_types(workflow)
+    assert {jobs[flow.attrib["sourceRef"]] for flow in flows if flow.attrib["targetRef"] == join_id} == {
+        "intake-agent", "assessment-agent", "risk-agent",
+    }
+
+
+def test_early_policy_rejection_sets_the_decision_before_notification(workflow):
+    jobs = service_task_types(workflow)
+    policy_id = next(task_id for task_id, job in jobs.items() if job == "verify-policy")
+    task = workflow.find(f".//b:serviceTask[@id='{policy_id}']", BPMN)
+    outputs = task.findall("b:extensionElements/z:ioMapping/z:output", BPMN)
+    assert {output.attrib["target"]: output.attrib["source"] for output in outputs} == {
+        "policy_active": "=policy_active",
+        "policy_reason": "=policy_reason",
+        "policy_exists": "=policy_exists",
+        "decision": '=if policy_active = false then "AUTO_REJECT" else null',
+    }
+    flows = workflow.findall(".//b:sequenceFlow", BPMN)
+    gateway = next(flow.attrib["targetRef"] for flow in flows if flow.attrib["sourceRef"] == policy_id)
+    reject = next(flow for flow in flows if flow.attrib["sourceRef"] == gateway
+                  and flow.findtext("b:conditionExpression", namespaces=BPMN) == "=policy_active = false")
+    assert jobs[reject.attrib["targetRef"]] == "send-notification"
+
+
+def test_escalation_routes_to_review_and_hands_off_the_manual_decision(workflow):
+    flows = workflow.findall(".//b:sequenceFlow", BPMN)
+    escalate = next(flow for flow in flows
+                    if flow.findtext("b:conditionExpression", namespaces=BPMN) == '=decision = "ESCALATE_ADJUSTER"')
+    task = workflow.find(f".//b:userTask[@id='{escalate.attrib['targetRef']}']", BPMN)
+    assert task.find("b:extensionElements/z:formDefinition", BPMN).attrib["formId"] == "claim-review"
+    outputs = task.findall("b:extensionElements/z:ioMapping/z:output", BPMN)
+    assert {output.attrib["target"]: output.attrib["source"] for output in outputs} == {
+        "approved": "=approved = true",
+        "decision": '=if approved = true then "MANUAL_APPROVE" else "MANUAL_REJECT"',
+    }
+    gateway = next(flow.attrib["targetRef"] for flow in flows if flow.attrib["sourceRef"] == task.attrib["id"])
+    jobs = service_task_types(workflow)
+    assert {flow.findtext("b:conditionExpression", namespaces=BPMN): jobs[flow.attrib["targetRef"]]
+            for flow in flows if flow.attrib["sourceRef"] == gateway} == {
+        "=approved = true": "execute-payout", "=approved = false": "send-notification",
+    }
+
+
+def test_review_form_uses_worker_variables():
+    form = json.loads((ROOT / "camunda/claim-review.form").read_text(encoding="utf-8"))
+    assert form["id"] == "claim-review"
+    approval = next(field for field in form["components"] if field.get("key") == "approved")
+    assert approval["type"] == "checkbox" and approval["defaultValue"] is False
+    text = "\n".join(field["text"] for field in form["components"] if field["type"] == "text")
+    assert all(variable in text for variable in (
+        "claim_id", "policy_id", "incident_date", "covered", "cited_articles", "summary", "review_reasons",
+        "total_eur", "validation_passed", "validation_errors", "assessment_error",
+        "risk_level", "risk_flags", "risk_rationale",
+    ))
 
 
 @pytest.mark.parametrize("incident_date", [None, "2026-11-20"])
