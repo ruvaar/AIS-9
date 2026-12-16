@@ -15,10 +15,10 @@ from openai import APIConnectionError, APIStatusError
 from pydantic import ValidationError
 
 from agents.config import get_llm
-from agents.logging_utils import log_agent_run
 from agents.assessment_agent.prompts import SYSTEM_RULES
 from agents.assessment_agent.schemas import AssessmentState, ExtractedEstimate
 from agents.assessment_agent.validation import validate_result
+from agents.trace_log import log_agent_run
 from mcp_server.schemas import EstimateTextResult
 
 logger = logging.getLogger(__name__)
@@ -140,15 +140,14 @@ def run_assessment_agent(claim_id: str, document_id: str) -> dict:
         result = output["result"]
     except Exception:
         result = validate_result(state | failure("assessment_execution_failed", technical=True))["result"]
-    log_agent_run(
-        claim_id=claim_id,
-        agent_name="assessment",
-        tool_calls=metrics.tool_calls,
-        duration_ms=round((perf_counter() - started) * 1000, 3),
-        input_tokens=metrics.input_tokens,
-        output_tokens=metrics.output_tokens,
-        outcome=f"{result.assessment_failure_type}_failure" if result.assessment_failure_type else "success",
-        assessment_error=result.assessment_error,
-        extraction_method=result.extraction_method,
-    )
+    log_agent_run("assessment", claim_id, round((perf_counter() - started) * 1000, 3), {
+        "total_eur": result.total_eur,
+        "validation_passed": result.validation_passed,
+        "assessment_needs_review": result.assessment_needs_review,
+        "tool_calls": metrics.tool_calls,
+        "input_tokens": metrics.input_tokens,
+        "output_tokens": metrics.output_tokens,
+        "outcome": f"{result.assessment_failure_type}_failure" if result.assessment_failure_type else "success",
+        "extraction_method": result.extraction_method,
+    }, result.assessment_error)
     return result.model_dump(mode="json")

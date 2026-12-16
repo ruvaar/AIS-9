@@ -19,6 +19,7 @@
         <bpmn:flowNodeRef>Activity_0noaw84</bpmn:flowNodeRef>
       </bpmn:lane>
       <bpmn:lane id="Lane_0stk2da" name="Customer">
+        <bpmn:flowNodeRef>Gateway_ClaimSubmitted</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_1aiq9ma</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Event_0hu1mz1</bpmn:flowNodeRef>
         <bpmn:flowNodeRef>Activity_0j8nouy</bpmn:flowNodeRef>
@@ -40,6 +41,7 @@
         </zeebe:ioMapping>
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_16b44ww</bpmn:incoming>
+      <bpmn:incoming>Flow_UseSubmittedClaim</bpmn:incoming>
       <bpmn:outgoing>Flow_14w8j9p</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:exclusiveGateway id="Gateway_0crfz0h" name="Policy active?">
@@ -57,12 +59,17 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
       </bpmn:extensionElements>
-      <bpmn:incoming>Flow_0s5x4qe</bpmn:incoming>
+      <bpmn:incoming>Flow_SubmitClaimManually</bpmn:incoming>
       <bpmn:outgoing>Flow_16b44ww</bpmn:outgoing>
     </bpmn:userTask>
     <bpmn:startEvent id="Event_0hu1mz1" name="Claim initiated">
       <bpmn:outgoing>Flow_0s5x4qe</bpmn:outgoing>
     </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_ClaimSubmitted" name="Already submitted?" default="Flow_SubmitClaimManually">
+      <bpmn:incoming>Flow_0s5x4qe</bpmn:incoming>
+      <bpmn:outgoing>Flow_UseSubmittedClaim</bpmn:outgoing>
+      <bpmn:outgoing>Flow_SubmitClaimManually</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Activity_0mq26q1" name="Intake Agent Coverage/RAG">
       <bpmn:extensionElements>
         <zeebe:taskDefinition type="intake-agent" retries="3" />
@@ -163,7 +170,11 @@
     <bpmn:sequenceFlow id="Flow_1se58rk" sourceRef="Gateway_01wv0sh" targetRef="Activity_1wtuvmg" />
     <bpmn:sequenceFlow id="Flow_1a0a4df" sourceRef="Gateway_01wv0sh" targetRef="Activity_0mq26q1" />
     <bpmn:sequenceFlow id="Flow_1dmzzbv" sourceRef="Gateway_01wv0sh" targetRef="Activity_1fdmw3b" />
-    <bpmn:sequenceFlow id="Flow_0s5x4qe" sourceRef="Event_0hu1mz1" targetRef="Activity_1aiq9ma" />
+    <bpmn:sequenceFlow id="Flow_0s5x4qe" sourceRef="Event_0hu1mz1" targetRef="Gateway_ClaimSubmitted" />
+    <bpmn:sequenceFlow id="Flow_UseSubmittedClaim" sourceRef="Gateway_ClaimSubmitted" targetRef="Activity_0cd2c9h">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=claim_id != null and document_id != null and estimate_hash != null</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_SubmitClaimManually" sourceRef="Gateway_ClaimSubmitted" targetRef="Activity_1aiq9ma" />
     <bpmn:sequenceFlow id="Flow_02i4hub" sourceRef="Activity_0mq26q1" targetRef="Gateway_0ubvnl2" />
     <bpmn:sequenceFlow id="Flow_1rhu3c6" sourceRef="Activity_1wtuvmg" targetRef="Gateway_0ubvnl2" />
     <bpmn:sequenceFlow id="Flow_03a3w6p" sourceRef="Activity_1fdmw3b" targetRef="Gateway_0ubvnl2" />
@@ -220,7 +231,13 @@
         <dc:Bounds x="535" y="335" width="50" height="50" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_12gx517_di" bpmnElement="Activity_1aiq9ma">
-        <dc:Bounds x="290" y="110" width="100" height="80" />
+        <dc:Bounds x="350" y="110" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ClaimSubmitted_di" bpmnElement="Gateway_ClaimSubmitted" isMarkerVisible="true">
+        <dc:Bounds x="270" y="125" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="243" y="96" width="104" height="14" />
+        </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_0hu1mz1_di" bpmnElement="Event_0hu1mz1">
         <dc:Bounds x="212" y="132" width="36" height="36" />
@@ -274,8 +291,10 @@
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_16b44ww_di" bpmnElement="Flow_16b44ww">
-        <di:waypoint x="340" y="190" />
-        <di:waypoint x="340" y="320" />
+        <di:waypoint x="400" y="190" />
+        <di:waypoint x="400" y="260" />
+        <di:waypoint x="365" y="260" />
+        <di:waypoint x="365" y="320" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_14w8j9p_di" bpmnElement="Flow_14w8j9p">
         <di:waypoint x="390" y="360" />
@@ -315,7 +334,17 @@
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_0s5x4qe_di" bpmnElement="Flow_0s5x4qe">
         <di:waypoint x="248" y="150" />
-        <di:waypoint x="290" y="150" />
+        <di:waypoint x="270" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SubmitClaimManually_di" bpmnElement="Flow_SubmitClaimManually">
+        <di:waypoint x="320" y="150" />
+        <di:waypoint x="350" y="150" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_UseSubmittedClaim_di" bpmnElement="Flow_UseSubmittedClaim">
+        <di:waypoint x="295" y="175" />
+        <di:waypoint x="295" y="250" />
+        <di:waypoint x="315" y="250" />
+        <di:waypoint x="315" y="320" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_02i4hub_di" bpmnElement="Flow_02i4hub">
         <di:waypoint x="750" y="270" />

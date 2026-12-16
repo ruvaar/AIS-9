@@ -1,7 +1,6 @@
 
 import asyncio
 import json
-import logging
 import os
 import re
 import time
@@ -21,13 +20,12 @@ from agents.risk_agent.schemas import (
     RiskResult,
     RiskState,
 )
+from agents.trace_log import log_agent_run
 from mcp_server.schemas import (
     ClaimHistoryResult,
     DuplicateCheckResult,
 )
 
-
-logger = logging.getLogger(__name__)
 
 MAX_TOOL_CALLS = 4
 FREQUENT_CLAIMS_THRESHOLD = 3
@@ -639,32 +637,13 @@ def run_risk_agent(
         2,
     )
 
-    trace = {
-        "timestamp": datetime.now(
-            timezone.utc
-        ).isoformat(),
-        "claim_id": claim_id,
-        "agent_name": "risk",
-        "duration_ms": duration_ms,
-        "tool_calls": final_state.get(
-            "tool_calls", 0
-        ) if metrics_complete else None,
-        "input_tokens": final_state.get(
-            "input_tokens", 0
-        ) if metrics_complete else None,
-        "output_tokens": final_state.get(
-            "output_tokens", 0
-        ) if metrics_complete else None,
-        "outcome": result["risk_level"],
-        "needs_human_review": result[
-            "needs_human_review"
-        ],
-        "error": result["error"],
-    }
-
-    logger.info(
-        "risk_agent_run %s",
-        json.dumps(trace),
-    )
+    log_agent_run("risk", claim_id, duration_ms, {
+        "risk_level": result["risk_level"],
+        "flags": result["flags"],
+        "needs_human_review": result["needs_human_review"],
+        "tool_calls": final_state.get("tool_calls", 0) if metrics_complete else None,
+        "input_tokens": final_state.get("input_tokens", 0) if metrics_complete else None,
+        "output_tokens": final_state.get("output_tokens", 0) if metrics_complete else None,
+    }, result["error"])
 
     return result

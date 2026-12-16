@@ -3,6 +3,7 @@ from datetime import date
 import json
 import os
 import re
+from time import perf_counter
 
 import httpx
 from langgraph.graph import END, START, StateGraph
@@ -11,6 +12,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from agents.config import get_llm
 from agents.intake_agent.schemas import IntakeDecision, IntakeResult, IntakeState
+from agents.trace_log import log_agent_run
 from mcp_server.schemas import PolicyDetails, PolicyTermsSearchResult
 
 
@@ -230,12 +232,16 @@ def run_intake_agent(
     claim_id: str, policy_id: str, incident_text: str,
     incident_date: str | None = None, reference_date: date | None = None,
 ) -> dict:
+    started = perf_counter()
     state: IntakeState = {
         "claim_id": claim_id, "policy_id": policy_id, "incident_text": incident_text,
         "incident_date": incident_date, "reference_date": reference_date or date.today(),
     }
     try:
-        result = asyncio.run(intake_graph.ainvoke(state))
-        return result["result"].model_dump()
+        result = asyncio.run(intake_graph.ainvoke(state))["result"].model_dump()
     except Exception:
-        return finalize_result({"error": "intake_execution_failed"})["result"].model_dump()
+        result = finalize_result({"error": "intake_execution_failed"})["result"].model_dump()
+    log_agent_run("intake", claim_id, round((perf_counter() - started) * 1000, 3), {
+        key: result[key] for key in ("covered", "cited_articles", "confidence", "needs_human_review", "review_reasons")
+    }, result["error"])
+    return result

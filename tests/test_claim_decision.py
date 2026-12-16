@@ -11,6 +11,7 @@ from pyzeebe import ZeebeTaskRouter
 
 from agents.intake_agent import agent
 from agents.intake_agent.schemas import IntakeDecision
+from scripts.submit_claim import PROCESS_ID
 from workers import assessment_worker, intake_worker, notification_worker, payout_worker, policy_worker, risk_worker
 
 
@@ -79,6 +80,23 @@ def test_six_bpmn_job_types_match_registered_workers(workflow):
         module.register(router)
     assert sorted(service_task_types(workflow).values()) == sorted(task.type for task in router.tasks)
     assert len(router.tasks) == 6
+
+
+def test_uploaded_claims_proceed_directly_to_policy_validation(workflow):
+    process = workflow.find("b:process", BPMN)
+    assert process.attrib["id"] == PROCESS_ID
+    flows = {flow.attrib["id"]: flow for flow in process.findall("b:sequenceFlow", BPMN)}
+    start = process.find("b:startEvent", BPMN)
+    initial = flows[start.findtext("b:outgoing", namespaces=BPMN)]
+    gateway = process.find(f"b:exclusiveGateway[@id='{initial.attrib['targetRef']}']", BPMN)
+    manual = flows[gateway.attrib["default"]]
+    assert process.find(f"b:userTask[@id='{manual.attrib['targetRef']}']", BPMN) is not None
+    submitted = flows["Flow_UseSubmittedClaim"]
+    assert submitted.attrib["sourceRef"] == gateway.attrib["id"]
+    assert submitted.findtext("b:conditionExpression", namespaces=BPMN) == (
+        "=claim_id != null and document_id != null and estimate_hash != null"
+    )
+    assert service_task_types(workflow)[submitted.attrib["targetRef"]] == "verify-policy"
 
 
 def test_parallel_results_are_aggregated_in_the_dmn_input_mapping(workflow):
