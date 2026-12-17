@@ -5,52 +5,52 @@ and LangGraph Intake, Assessment and Risk agents using six read-only MCP tools.
 All data is synthetic.
 [Architecture](docs/architecture.svg); process models and screenshots are in `camunda/`.
 
-## Setup
+## Run End-to-End (Docker)
 
-Requires Python 3.12, Docker Desktop with Linux containers, and Camunda 8 Run.
-Run from the repository root in PowerShell with your Conda or venv environment
-activated in each terminal. For a new venv, run `py -3.12 -m venv .venv`, then
-`.\.venv\Scripts\Activate.ps1`. 
+Requires Python 3.12 and Docker Desktop with Linux containers. From the repo
+root in PowerShell, create and activate a virtual environment and copy the
+configuration template if needed.
 
 ```powershell
-python -s -m pip install -r requirements.txt
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
-docker compose up -d --build
 ```
 
-Set `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` and `EMBEDDING_MODEL` in `.env`
-for your provider. Backend docs:
-<http://localhost:8001/docs>. PostgreSQL: `localhost:5433`, database/user `ais`,
-default password `ais_local_only`. The initial volume has sample policies and
-business history but **no repair estimates**. API use does not require Camunda or an LLM.
-
-For an existing policy database, apply the document and claim scripts in place
-after Compose starts. They preserve existing records; keep the volume.
+Set `LLM_API_KEY` in `.env` and adjust `LLM_BASE_URL`, `LLM_MODEL`, and
+`EMBEDDING_MODEL` for your provider. Compose starts PostgreSQL (`:5433`),
+[FastAPI](http://localhost:8001/docs) (`:8001`), MCP (`:8000`), Camunda 8.10
+(`:8080` for HTTP and `:26500` for Zeebe gRPC), and all six workers.
 
 ```powershell
-docker compose exec -T db sh -c 'for f in /docker-entrypoint-initdb.d/0[34]_*.sql; do psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f "$f" || exit 1; done'
+docker compose up -d --build --wait
+python scripts/deploy_camunda.py
 ```
 
-Start Camunda separately with Zeebe on `localhost:26500`. Run each command
-in a separate terminal:
+The deploy command installs the BPMN, DMN, and Tasklist form. For a clean reset
+of a disposable stack, run `docker compose down -v && docker compose up -d --build`
+in Bash or PowerShell 7, or run the two commands separately in Windows PowerShell.
+`down -v` deletes the PostgreSQL and Camunda volumes. Wait for the services to
+be ready and redeploy after a reset.
+
+Submit through the [customer claim form](http://localhost:8001/) or use the CLI:
 
 ```powershell
-python -s -m mcp_server.server
-python -s -m workers.policy_worker
-python -s -m workers.intake_worker
-python -s -m workers.assessment_worker
-python -s -m workers.risk_worker
+python scripts/submit_claim.py --case C001
 ```
 
-To deploy the full process, use Camunda Modeler with endpoint
-`http://localhost:8080/v2/` and authentication `None`. Deploy `camunda/to-be.bpmn`,
-`camunda/claim-decision.dmn` and `camunda/claim-review.form`.
+Use the process instance key in [Operate](http://localhost:8080/operate) to
+follow the workflow. Open [Tasklist](http://localhost:8080/tasklist) for adjuster
+review and receipt acknowledgment. Sign in to either UI with `demo` / `demo`.
 
-MCP listens at <http://localhost:8000/mcp>. Policies come from the backend
-(`POL001`–`POL006`); terms come from `data/insurance_terms.pdf`.
-PDF article embeddings are cached in memory; restart MCP after changing the PDF
-or embedding settings. The PDF is used for CASCO policies. Retrieval and all
-three agents call the configured model provider.
+Run the live checks with `python scripts/verify_e2e.py`. It creates fresh claims,
+uses the configured model provider, and checks routing, payout idempotency, and
+agent traces. `DATABASE_URL` must point to the Compose PostgreSQL instance.
+Run the offline suite with `python -s -m pytest`.
+
+- **Host fallback.** Start Camunda 8 Run and run `docker compose up -d db`. In separate terminals, run `python -m uvicorn backend.main:app --port 8001` and `python -m mcp_server.server`.
+- With `PYTHONPATH` set to the repo root, run `python workers/run_all.py` in another terminal.
 
 ## Submit a repair estimate
 
@@ -130,11 +130,9 @@ manual session, [docs/as_is_challenge_session.md](docs/as_is_challenge_session.m
 
 ## Status
 
-Policy, document and claim APIs and the three agents are implemented.
-The parallel workflow still needs to supply Assessment's `document_id` and Risk's
-`estimate_hash` (document metadata `sha256_hash`) and combine review flags before
-the DMN. Payout and notification workers are unfinished.
+The workflow runs policy validation, three parallel agents, DMN routing,
+adjuster review, and simulated payout and notification. Agent traces are written
+to `logs/agent_runs.jsonl`.
 Intake accepts expired policies when the incident date was within the policy period.
 DMN escalates decisions when `needs_human_review` is true, missing or invalid.
 Automatic decisions require `needs_human_review=false` and the other rule conditions.
-The full workflow has not been verified.
