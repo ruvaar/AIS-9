@@ -1,6 +1,8 @@
+from pathlib import Path
+
 import psycopg
 from fastapi import Depends, FastAPI
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from backend.claims.router import router as claims_router
 from backend.db import get_connection
@@ -20,6 +22,11 @@ app.include_router(documents_router)
 app.include_router(claims_router)
 app.include_router(payment_router)
 app.include_router(notification_router)
+
+
+@app.get("/", include_in_schema=False)
+def submission_page():
+    return FileResponse(Path(__file__).resolve().parents[1] / "frontend/index.html", media_type="text/html")
 
 
 @app.exception_handler(psycopg.Error)

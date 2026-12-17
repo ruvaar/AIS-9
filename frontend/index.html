@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Submit a car insurance claim</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f5f4; color: #172a26; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 720px; margin: 56px auto; padding: 0 20px; }
+    h1 { margin: 0 0 24px; font-size: clamp(24px, 5vw, 36px); letter-spacing: -.025em; }
+    form, #result { background: white; border: 1px solid #d5dfda; border-radius: 12px; padding: clamp(18px, 4vw, 28px); }
+    form, .columns { display: grid; gap: 18px; }
+    .columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+    label { display: grid; gap: 6px; font-weight: 600; }
+    input, textarea, button { font: inherit; }
+    input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #8a9e95; border-radius: 6px; color: inherit; }
+    textarea { resize: vertical; }
+    button { justify-self: start; padding: 10px 16px; border: 1px solid #18594b; border-radius: 6px; background: #18594b; color: white; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    :focus-visible { outline: 3px solid #23705d; outline-offset: 3px; }
+    #message { color: #9c2929; overflow-wrap: anywhere; }
+    #message:empty { margin: 0; }
+    #result { margin-top: 20px; }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0 0 16px; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    dt { font-weight: 600; }
+    #refresh { background: white; color: #18594b; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Submit a car insurance claim</h1>
+    <form id="claim-form" action="/claims/submit" method="post" enctype="multipart/form-data">
+      <div class="columns">
+        <label>Policy ID <input name="policy_id" placeholder="POL001" required></label>
+        <label>Incident Date <input name="incident_date" type="date" required></label>
+      </div>
+      <label>Incident Description <textarea name="incident_text" rows="4" required></textarea></label>
+      <label>Repair Estimate PDF <input name="file" type="file" accept=".pdf" required></label>
+      <button id="submit" type="submit">Submit claim</button>
+    </form>
+    <p id="message" role="alert"></p>
+    <section id="result" aria-label="Claim result" hidden>
+      <dl aria-live="polite">
+        <dt>Claim ID</dt><dd id="claim-id"></dd>
+        <dt>Process instance key</dt><dd id="process-key"></dd>
+        <dt>Status</dt><dd id="status"></dd>
+        <dt>Decision</dt><dd id="decision"></dd>
+        <dt>Total</dt><dd id="total"></dd>
+      </dl>
+      <button id="refresh" type="button">Refresh Status</button>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById("claim-form");
+    const submit = document.getElementById("submit");
+    const refresh = document.getElementById("refresh");
+    const message = document.getElementById("message");
+    const claimId = document.getElementById("claim-id");
+    const processKey = document.getElementById("process-key");
+    const status = document.getElementById("status");
+    const decision = document.getElementById("decision");
+    const total = document.getElementById("total");
+    const euros = new Intl.NumberFormat(undefined, { style: "currency", currency: "EUR" });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      submit.disabled = true;
+      submit.textContent = "Submitting…";
+      try {
+        const response = await fetch(form.action, { method: "POST", body: new FormData(form) });
+        const data = await response.json();
+        if (!response.ok) {
+          const detail = data.detail;
+          throw new Error(detail?.claim_id ? `${detail.message} Claim ID: ${detail.claim_id}` :
+            typeof detail === "string" ? detail : "Check the form and try again.");
+        }
+        claimId.textContent = data.claim_id;
+        processKey.textContent = data.process_instance_key;
+        status.textContent = decision.textContent = total.textContent = "—";
+        document.getElementById("result").hidden = false;
+        await refreshStatus();
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        submit.disabled = false;
+        submit.textContent = "Submit claim";
+      }
+    });
+
+    async function refreshStatus() {
+      refresh.disabled = true;
+      message.textContent = "";
+      const id = claimId.textContent;
+      try {
+        const response = await fetch(`/claims/${encodeURIComponent(id)}`, { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load claim status. Try refreshing again.");
+        const claim = await response.json();
+        if (id !== claimId.textContent) return;
+        status.textContent = claim.status;
+        decision.textContent = claim.decision ?? "Pending";
+        total.textContent = claim.total_eur == null ? "—" : euros.format(claim.total_eur);
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        refresh.disabled = false;
+      }
+    }
+    refresh.addEventListener("click", refreshStatus);
+  </script>
+</body>
+</html>

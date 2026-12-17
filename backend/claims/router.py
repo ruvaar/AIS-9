@@ -1,9 +1,17 @@
+import asyncio
 from datetime import date
+import os
+from typing import Annotated
+from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from psycopg import Connection
+from pyzeebe import ZeebeClient, create_insecure_channel
+from pyzeebe.errors import PyZeebeError
 
 from backend.db import get_connection
+from backend.documents.router import read_pdf_upload
+from backend.documents.service import document_transaction
 from backend.claims.models import (
     Claim,
     ClaimCreate,
@@ -62,6 +70,54 @@ def create_claim(
         )
 
     return Claim(**claim)
+
+
+@router.post("/submit", status_code=201)
+def submit_claim(
+    policy_id: Annotated[str, Form(min_length=1, pattern=r"\S")],
+    incident_date: Annotated[date, Form()],
+    incident_text: Annotated[str, Form(min_length=1, pattern=r"\S")],
+    file: Annotated[UploadFile, File()],
+    connection: Annotated[Connection, Depends(get_connection)],
+    claim_id: Annotated[str | None, Form(max_length=128, pattern=r"^[A-Za-z0-9_-]+$")] = None,
+) -> dict[str, str]:
+    claim_id = claim_id or f"CLM-{uuid4().hex[:12]}"
+    try:
+        filename, content = read_pdf_upload(claim_id, file)
+        with document_transaction(connection, claim_id, filename, content) as document:
+            claim = create_claim(ClaimCreate(
+                claim_id=claim_id, policy_id=policy_id, incident_date=incident_date,
+                incident_text=incident_text, estimate_hash=document.sha256_hash,
+            ), connection)
+    except OSError as exc:
+        raise HTTPException(status_code=503, detail="Document storage unavailable") from exc
+
+    variables = claim.model_dump(mode="json", include={
+        "claim_id", "policy_id", "incident_date", "incident_text", "estimate_hash",
+    })
+    variables["document_id"] = document.document_id
+    try:
+        process_key = asyncio.run(start_claim_process(variables))
+    except (PyZeebeError, TimeoutError) as exc:
+        raise HTTPException(status_code=503, detail={
+            "message": "Claim saved. Camunda did not confirm the workflow start.",
+            "claim_id": claim_id,
+        }) from exc
+    return {
+        "claim_id": claim_id, "document_id": document.document_id,
+        "estimate_hash": document.sha256_hash, "process_instance_key": str(process_key),
+    }
+
+
+async def start_claim_process(variables: dict) -> int:
+    channel = create_insecure_channel(grpc_address=os.getenv("ZEEBE_ADDRESS", "localhost:26500"))
+    try:
+        result = await asyncio.wait_for(
+            ZeebeClient(channel).run_process("Process_0q2h1iz", variables=variables), timeout=10,
+        )
+        return result.process_instance_key
+    finally:
+        await channel.close()
 
 
 # 2. Get claim history
