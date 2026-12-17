@@ -24,11 +24,77 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-ais}:${POSTGRES_PASSWORD:-ais_local_only}@db:5432/${POSTGRES_DB:-ais}
       DOCUMENT_STORAGE_DIR: /app/data/uploads
       OCR_LANGUAGE: ${OCR_LANGUAGE:-eng+slv}
-      ZEEBE_ADDRESS: ${ZEEBE_ADDRESS:-host.docker.internal:26500}
+      ZEEBE_ADDRESS: camunda:26500
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8001}:8001"
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  camunda:
+    image: camunda/camunda:8.10.12
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:26500:26500"
+    volumes:
+      - camunda_data:/usr/local/camunda/data
+      - ./camunda/application-h2.yaml:/usr/local/camunda/config/application.yaml:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          bash -ec 'exec 3<>/dev/tcp/127.0.0.1/9600;
+          printf "GET /actuator/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3;
+          read -r _ status _ <&3; test "$$status" = 200'
+      start_period: 30s
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  mcp:
+    build: .
+    command: ["python", "-m", "mcp_server.server"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BACKEND_BASE_URL: http://backend:8001
+      MCP_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data/insurance_terms.pdf:/app/data/insurance_terms.pdf:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  workers:
+    build: .
+    command: ["python", "workers/run_all.py"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      BACKEND_URL: http://backend:8001
+      MCP_SERVER_URL: http://mcp:8000/mcp
+      ZEEBE_ADDRESS: camunda:26500
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      backend:
+        condition: service_healthy
+      mcp:
+        condition: service_healthy
+      camunda:
+        condition: service_healthy
+    restart: unless-stopped
 volumes:
   postgres_data:
+  camunda_data:

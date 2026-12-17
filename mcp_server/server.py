@@ -1,4 +1,5 @@
 from datetime import date
+import os
 from typing import Annotated
 
 from mcp.server.fastmcp import FastMCP
@@ -25,7 +26,7 @@ from mcp_server.schemas import (
 
 mcp = FastMCP(
     "Car Insurance Context",
-    host="127.0.0.1",
+    host=os.getenv("MCP_HOST", "127.0.0.1"),
     port=8000,
     stateless_http=True,
     json_response=True,
