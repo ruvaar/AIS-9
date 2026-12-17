@@ -7,10 +7,7 @@ from agents.assessment_agent.agent import run_assessment_agent
 from agents.assessment_agent.schemas import AssessmentResult
 
 
-async def main():
-    channel = create_insecure_channel(grpc_address=os.getenv("ZEEBE_ADDRESS", "localhost:26500"))
-    worker = ZeebeWorker(channel)
-
+def register(worker: ZeebeWorker) -> None:
     @worker.task(
         task_type="assessment-agent", timeout_ms=120_000,
         max_jobs_to_activate=1, max_running_jobs=1,
@@ -42,6 +39,11 @@ async def main():
         # Schema serialization excludes arbitrary extra fields, including Intake flags.
         return result.model_dump(mode="json")
 
+
+async def main():
+    channel = create_insecure_channel(grpc_address=os.getenv("ZEEBE_ADDRESS", "localhost:26500"))
+    worker = ZeebeWorker(channel)
+    register(worker)
     print("Assessment worker started.")
     print("Waiting for assessment-agent jobs...")
     await worker.work()

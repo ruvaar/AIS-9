@@ -20,6 +20,14 @@ def upload_document(
     connection: Connection = Depends(get_connection),
 ):
     """Keep original bytes even when no complete text can be extracted."""
+    try:
+        filename, content = read_pdf_upload(claim_id, file)
+        return service.store_document(connection, claim_id, filename, content)
+    except OSError as exc:
+        raise HTTPException(status_code=503, detail="Document storage unavailable") from exc
+
+
+def read_pdf_upload(claim_id: str, file: UploadFile) -> tuple[str, bytes]:
     filename = file.filename or ""
     if file.content_type != "application/pdf" or not filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=415, detail="Upload must be a PDF")
@@ -31,15 +39,12 @@ def upload_document(
     if file.size is not None and file.size > MAX_PDF_BYTES:
         raise HTTPException(status_code=413, detail="PDF exceeds the upload size limit")
 
-    try:
-        content = file.file.read(MAX_PDF_BYTES + 1)
-        if not content:
-            raise HTTPException(status_code=400, detail="PDF is empty")
-        if len(content) > MAX_PDF_BYTES:
-            raise HTTPException(status_code=413, detail="PDF exceeds the upload size limit")
-        return service.store_document(connection, claim_id, filename, content)
-    except OSError as exc:
-        raise HTTPException(status_code=503, detail="Document storage unavailable") from exc
+    content = file.file.read(MAX_PDF_BYTES + 1)
+    if not content:
+        raise HTTPException(status_code=400, detail="PDF is empty")
+    if len(content) > MAX_PDF_BYTES:
+        raise HTTPException(status_code=413, detail="PDF exceeds the upload size limit")
+    return filename, content
 
 
 @router.get("/{claim_id}/meta", response_model=DocumentMetadata, responses={404: {}, 503: {}})

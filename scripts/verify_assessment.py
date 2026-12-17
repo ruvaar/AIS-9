@@ -121,9 +121,9 @@ def score(report, dataset, selected, live, data_dir=DATA):
                "correct_of_total": {k: [sum(v), len(v)] for k, v in checks.items()}, "failures": failures}
     if live:
         rows = [r for r in map(json.loads, (report / "agent_runs.jsonl").read_text().splitlines())
-                if r["claim_id"] in selected]
+                if r["claim_id"] in selected and r.get("agent", r.get("agent_name")) == "assessment"]
         for name in ("duration_ms", "input_tokens", "output_tokens"):
-            values = [r[name] for r in rows if r[name] is not None]
+            values = [value for r in rows if (value := r.get(name, r.get("output", {}).get(name))) is not None]
             summary[name] = sum(values) if values else None
             summary[name + "_reported"] = len(values)
     output = json.dumps(summary, indent=2)

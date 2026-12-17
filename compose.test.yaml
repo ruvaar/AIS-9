@@ -12,6 +12,7 @@ services:
       - ./db/init/02_seed_policies.sql:/docker-entrypoint-initdb.d/02_seed_policies.sql:ro
       - ./db/init/03_claims_schema.sql:/docker-entrypoint-initdb.d/03_claims_schema.sql:ro
       - ./db/init/03_documents.sql:/docker-entrypoint-initdb.d/03_documents.sql:ro
+      - ./db/init/05_payment_notification.sql:/docker-entrypoint-initdb.d/05_payment_notification.sql:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "evaluator", "-d", "evaluation"]
       interval: 2s

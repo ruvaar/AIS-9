@@ -1,4 +1,5 @@
 """Storage and persistence for submitted repair estimates. Retrieval is read-only."""
+from contextlib import contextmanager
 from hashlib import sha256
 import logging
 import os
@@ -32,6 +33,12 @@ def find_document(connection: Connection, claim_id: str, document_id: str) -> di
 
 
 def store_document(connection: Connection, claim_id: str, filename: str, content: bytes) -> DocumentUploadResult:
+    with document_transaction(connection, claim_id, filename, content) as document:
+        return document
+
+
+@contextmanager
+def document_transaction(connection: Connection, claim_id: str, filename: str, content: bytes):
     document_id = f"upload-{uuid4().hex}"
     storage_key = f"{document_id}.pdf"
     path = storage_dir() / storage_key
@@ -46,7 +53,6 @@ def store_document(connection: Connection, claim_id: str, filename: str, content
             created = True
             stored.write(content)
 
-        # Commit before returning so an insertion or commit failure cleans up the file.
         with connection.transaction():
             connection.execute(
                 "INSERT INTO documents.repair_estimates "
@@ -55,6 +61,7 @@ def store_document(connection: Connection, claim_id: str, filename: str, content
                 (document_id, claim_id, filename, storage_key, "application/pdf", digest,
                  extraction.text or None, extraction.page_count or None, extraction.extraction_method),
             )
+            yield DocumentUploadResult(claim_id=claim_id, document_id=document_id, sha256_hash=digest)
         committed = True
     finally:
         if created and not committed:
@@ -62,8 +69,6 @@ def store_document(connection: Connection, claim_id: str, filename: str, content
                 path.unlink(missing_ok=True)
             except OSError:
                 logger.exception("Could not remove failed upload %s", document_id)
-
-    return DocumentUploadResult(claim_id=claim_id, document_id=document_id, sha256_hash=digest)
 
 
 def document_path(storage_key: str) -> Path:

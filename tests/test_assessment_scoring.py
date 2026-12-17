@@ -43,7 +43,14 @@ def test_provider_failure_does_not_count_as_blocking_injection(tmp_path):
               "pdf": {"found": True, "readable": True, "error": None,
                       "page_count": 1, "extraction_method": "digital"}}
     (tmp_path / "actual.jsonl").write_text(json.dumps(record))
-    (tmp_path / "agent_runs.jsonl").write_text("")
+    traces = [
+        {"claim_id": "test", "agent_name": "assessment", "duration_ms": 8, "input_tokens": 3, "output_tokens": 1},
+        {"claim_id": "test", "agent": "assessment", "duration_ms": 12,
+         "output": {"input_tokens": 5, "output_tokens": 2}},
+        {"claim_id": "test", "agent": "intake", "duration_ms": 50, "output": {}},
+    ]
+    (tmp_path / "agent_runs.jsonl").write_text("\n".join(map(json.dumps, traces)))
     assert score(tmp_path, "primary", {"test"}, True, tmp_path) == 1
     summary = json.loads((tmp_path / "summary.json").read_text())
     assert summary["correct_of_total"]["injection_blocked"] == [0, 1]
+    assert (summary["duration_ms"], summary["input_tokens"], summary["output_tokens"]) == (20, 8, 3)

@@ -9,7 +9,7 @@ import pytest
 from langchain_openai import ChatOpenAI
 from openai import APIStatusError
 
-from agents import logging_utils
+from agents import trace_log
 from agents.assessment_agent import agent
 from agents.assessment_agent.schemas import AssessmentResult, ExtractedEstimate
 
@@ -17,7 +17,7 @@ from agents.assessment_agent.schemas import AssessmentResult, ExtractedEstimate
 @pytest.fixture(autouse=True)
 def metrics_path(tmp_path, monkeypatch):
     path = tmp_path / "logs" / "agent_runs.jsonl"
-    monkeypatch.setattr(logging_utils, "AGENT_RUNS_PATH", path)
+    monkeypatch.setattr(trace_log, "AGENT_RUNS_PATH", path)
     return path
 
 
@@ -354,15 +354,17 @@ def test_metrics_append_one_record_per_run(context, metrics_path, monkeypatch):
     content = metrics_path.read_text(encoding="utf-8")
     success, document, technical = map(json.loads, content.splitlines())
     assert success == {
-        "timestamp": success["timestamp"], "claim_id": "C001", "agent_name": "assessment",
-        "tool_calls": 1, "duration_ms": 125.0, "input_tokens": None, "output_tokens": None,
-        "outcome": "success", "assessment_error": None, "extraction_method": "digital",
+        "timestamp": success["timestamp"], "claim_id": "C001", "agent": "assessment",
+        "duration_ms": 125.0, "error": None,
+        "output": {"total_eur": 850, "validation_passed": True, "assessment_needs_review": False,
+                   "tool_calls": 1, "input_tokens": None, "output_tokens": None,
+                   "outcome": "success", "extraction_method": "digital"},
     }
     assert datetime.fromisoformat(success["timestamp"]).utcoffset().total_seconds() == 0
-    assert document["outcome"] == "document_failure" and document["assessment_error"] == "UNREADABLE_PDF"
-    assert document["tool_calls"] == 1 and document["input_tokens"] is None
-    assert technical["outcome"] == "technical_failure" and technical["assessment_error"] == "mcp_document_failed"
-    assert technical["tool_calls"] == 0 and technical["output_tokens"] is None
+    assert document["output"]["outcome"] == "document_failure" and document["error"] == "UNREADABLE_PDF"
+    assert document["output"]["tool_calls"] == 1 and document["output"]["input_tokens"] is None
+    assert technical["output"]["outcome"] == "technical_failure" and technical["error"] == "mcp_document_failed"
+    assert technical["output"]["tool_calls"] == 0 and technical["output"]["output_tokens"] is None
     assert all(secret not in content for secret in ("PRIVATE_WORKSHOP_AND_BANK_DETAILS", "PRIVATE_API_KEY", "Bumper repair"))
 
 
@@ -392,8 +394,9 @@ def test_metrics_sum_reported_usage_before_parsing_across_retries(context, metri
         result = run()
     assert result["validation_errors"] == ["assessment_llm_retry"]
     entry, = map(json.loads, metrics_path.read_text(encoding="utf-8").splitlines())
-    assert (entry["input_tokens"], entry["output_tokens"], entry["tool_calls"]) == (50, 4, 1)
-    assert entry["outcome"] == "document_failure"
+    output = entry["output"]
+    assert (output["input_tokens"], output["output_tokens"], output["tool_calls"]) == (50, 4, 1)
+    assert output["outcome"] == "document_failure"
 
 
 def test_metrics_count_mcp_invocation_even_when_call_fails(context, metrics_path, monkeypatch):
@@ -408,7 +411,7 @@ def test_metrics_count_mcp_invocation_even_when_call_fails(context, metrics_path
     assert run()["assessment_error"] == "mcp_document_failed"
     failed_session.call_tool.assert_awaited_once()
     entry, = map(json.loads, metrics_path.read_text(encoding="utf-8").splitlines())
-    assert entry["tool_calls"] == 1 and entry["outcome"] == "technical_failure"
+    assert entry["output"]["tool_calls"] == 1 and entry["output"]["outcome"] == "technical_failure"
 
 
 def test_unwritable_metrics_log_does_not_change_assessment(context, metrics_path):

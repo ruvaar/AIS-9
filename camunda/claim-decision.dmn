@@ -64,7 +64,7 @@
           <text>true</text>
         </inputEntry>
         <inputEntry id="UnaryTests_0rxdep8">
-          <text>&lt;= 2000</text>
+          <text>(0..2000]</text>
         </inputEntry>
         <inputEntry id="UnaryTests_1g86x77">
           <text>"LOW"</text>

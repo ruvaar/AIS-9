@@ -1,6 +1,26 @@
 {
   "components": [
     {
+      "type": "text",
+      "id": "Field_review_claim",
+      "text": "### Claim and policy\n- **Claim ID** {{claim_id}}\n- **Policy ID** {{policy_id}}\n- **Incident date** {{incident_date}}\n- **Policy validation** {{policy_reason}}\n- **Estimate document ID** {{document_id}}\n\n**Incident description**\n\n{{incident_text}}"
+    },
+    {
+      "type": "text",
+      "id": "Field_review_intake",
+      "text": "### Intake\n- **Covered** {{covered}}\n- **Confidence** {{confidence}}\n- **Articles** {{string join(cited_articles, \", \")}}\n- **Review reasons** {{string join(review_reasons, \", \")}}\n\n**Summary**\n\n{{summary}}"
+    },
+    {
+      "type": "text",
+      "id": "Field_review_assessment",
+      "text": "### Assessment\n- **Validated total** {{if total_eur = null then \"Unavailable\" else string(total_eur) + \" EUR\"}}\n- **Stated total (EUR)** {{declared_total_eur}}\n- **Calculated total (EUR)** {{calculated_total_eur}}\n- **Validation passed** {{validation_passed}}\n- **Validation issues** {{string join(validation_errors, \", \")}}\n- **Assessment error** {{assessment_error}}"
+    },
+    {
+      "type": "text",
+      "id": "Field_review_risk",
+      "text": "### Risk\n- **Risk level** {{risk_level}}\n- **Flags** {{string join(risk_flags, \", \")}}\n- **Risk error** {{risk_error}}\n\n**Rationale**\n\n{{risk_rationale}}"
+    },
+    {
       "label": "Approve claim",
       "type": "checkbox",
       "layout": {
@@ -9,6 +29,7 @@
       },
       "id": "Field_0yxo4zy",
       "key": "approved",
+      "defaultValue": false,
       "description": "Check to approve the claim. Leave unchecked to reject."
     }
   ],

@@ -1,0 +1,34 @@
+camunda:
+  cluster:
+    size: 1
+    partition-count: 1
+    replication-factor: 1
+  data:
+    secondary-storage:
+      type: rdbms
+      rdbms:
+        url: jdbc:h2:file:/usr/local/camunda/data/h2db
+        username: sa
+        password: ""
+  security:
+    authentication:
+      method: BASIC
+      unprotected-api: true
+    authorizations:
+      enabled: false
+    initialization:
+      users:
+        - username: demo
+          password: demo
+          name: Demo
+          email: demo@example.com
+      default-roles:
+        admin:
+          users: [demo]
+  mcp:
+    enabled: false
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
